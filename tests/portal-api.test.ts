@@ -35,6 +35,8 @@ type TestService = {
   workspaceReads: number
   workspaceWrites: Record<string, unknown>[]
   denyWorkspaceWrite: boolean
+  networkReads: number
+  denyNetworkRead: boolean
   canLearnSave: boolean
   canManageSave: boolean
   saveReads: number
@@ -211,6 +213,25 @@ async function providerHandler(req: IncomingMessage, res: ServerResponse) {
     res.writeHead(204)
     return res.end()
   }
+  if (url.pathname === '/rest/v1/rpc/portal_network_snapshot') {
+    if (!authorized(req)) return reply(res, 401, { message: 'Invalid token' })
+    const body = await readBody(req)
+    const payload = JSON.parse(String(body.proof_payload)) as Record<string, unknown>
+    const expected = createHmac('sha256', Buffer.from(secret, 'hex')).update(String(body.proof_payload)).digest('hex')
+    if (body.proof_signature !== expected || payload.identity !== userId || payload.operation !== 'network-read') {
+      return reply(res, 403, { code: '42501', message: 'Invalid network proof' })
+    }
+    if (service.denyNetworkRead) return reply(res, 403, { code: '42501', message: 'Permission denied' })
+    service.networkReads += 1
+    return reply(res, 200, {
+      referralCode: 'HUM-1234567890ABCDEF1234567890ABCDEF',
+      sponsor: { humanetId: 'HUM-00000000000000000000000000000000', firstName: 'Sara', lastName: 'Parrain' },
+      generations: Array.from({ length: 9 }, (_, index) => ({ generation: index + 1, count: 0, members: [] })),
+      total: 0,
+      grade: 'candidat',
+      badges: ['bienvenue'],
+    })
+  }
   if ([
     '/rest/v1/rpc/portal_save_permissions',
     '/rest/v1/rpc/portal_save_snapshot',
@@ -272,6 +293,7 @@ beforeEach(async () => {
   service = {
     open: true, autoConfirm: false, confirmed: false, signups: 0, challenge: '', signupData: null,
     application: null, termsVersion: 'cgu-1', workspaceReads: 0, workspaceWrites: [], denyWorkspaceWrite: false,
+    networkReads: 0, denyNetworkRead: false,
     canLearnSave: false, canManageSave: false, saveReads: 0, saveWrites: [], denySaveWrite: false,
     canLearnSciDi: false, canManageSciDi: false, sciDiReads: 0, sciDiWrites: [], denySciDiWrite: false,
   }
@@ -454,6 +476,42 @@ describe('Member API', () => {
     env.PORTAL_ENABLED = 'false'
     expect((await fetch(`${appUrl}/api/portal?action=workspace`, { headers: { Cookie: cookie } })).status).toBe(503)
     expect((await post('workspace-write', project, cookie)).status).toBe(503)
+  })
+
+  it('returns the signed network snapshot only to a confirmed member with current consent', async () => {
+    const getNetwork = (cookie = '') => fetch(`${appUrl}/api/portal?action=network`, {
+      headers: cookie ? { Cookie: cookie } : undefined,
+    })
+    expect((await getNetwork()).status).toBe(401)
+    expect((await post('network', {})).status).toBe(405)
+    service.confirmed = true
+    const cookie = cookieHeader(await post('signin', { email, password }))
+
+    const response = await getNetwork(cookie)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      referralCode: 'HUM-1234567890ABCDEF1234567890ABCDEF',
+      sponsor: { humanetId: 'HUM-00000000000000000000000000000000', firstName: 'Sara', lastName: 'Parrain' },
+      generations: Array.from({ length: 9 }, (_, index) => ({ generation: index + 1, count: 0, members: [] })),
+      total: 0,
+      grade: 'candidat',
+      badges: ['bienvenue'],
+    })
+    expect(service.networkReads).toBe(1)
+
+    service.denyNetworkRead = true
+    expect((await getNetwork(cookie)).status).toBe(403)
+    service.denyNetworkRead = false
+    service.termsVersion = 'old'
+    expect((await getNetwork(cookie)).status).toBe(409)
+    service.termsVersion = 'cgu-1'
+    service.open = false
+    expect((await getNetwork(cookie)).status).toBe(503)
+    service.open = true
+    service.confirmed = false
+    expect((await getNetwork(cookie)).status).toBe(401)
+    env.PORTAL_ENABLED = 'false'
+    expect((await getNetwork(cookie)).status).toBe(503)
   })
 
   it('enforces SAVE permissions, validation, origin, consent and closed states before signed database calls', async () => {

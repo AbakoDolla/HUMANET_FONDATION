@@ -10,11 +10,14 @@ import type { User } from '@supabase/supabase-js'
 import { z } from 'zod'
 
 import {
+  emailOnlySchema,
   memberSchema,
   registrationSchema,
+  resetPasswordSchema,
   signInSchema,
   type PublicConfiguration,
 } from '../src/lib/member-schema.ts'
+import { networkSnapshotSchema } from '../src/lib/network-schema.ts'
 import {
   saveCommandSchema,
   savePermissionsSchema,
@@ -411,7 +414,7 @@ export function createPortalHandler(env: Environment = process.env, confirmation
     try {
       const action = confirmation ? 'confirm' : new URL(req.url ?? '/', 'http://localhost').searchParams.get('action')
       const method = req.method ?? 'GET'
-      const expectedMethod = ['config', 'member', 'workspace', 'save', 'sci-di', 'confirm'].includes(action ?? '') ? 'GET' : 'POST'
+      const expectedMethod = ['config', 'member', 'workspace', 'network', 'save', 'sci-di', 'confirm'].includes(action ?? '') ? 'GET' : 'POST'
       if (method !== expectedMethod) throw new RequestError(405, 'Méthode non autorisée.')
 
       if (action === 'signout') {
@@ -461,6 +464,8 @@ export function createPortalHandler(env: Environment = process.env, confirmation
           if (error) reportServiceError('Email confirmation failed', error)
           return redirect(res, '/connexion?confirmation=erreur')
         }
+        const flow = new URL(req.url ?? '/', config.appUrl).searchParams.get('flow')
+        if (flow === 'recovery') return redirect(res, '/connexion?recuperation=ok')
         return redirect(res, '/espace-membre?confirmation=ok')
       }
 
@@ -482,6 +487,19 @@ export function createPortalHandler(env: Environment = process.env, confirmation
         return sendJson(res, 200, workspace.data)
       }
 
+      if (action === 'network') {
+        const user = await requireUser(client)
+        await requireCurrentMember(client, user, settings)
+        const { data, error } = await client.rpc('portal_network_snapshot', signProof(config, 'network-read', user.id))
+        if (error) workspaceFailure(error, 'Unable to read network')
+        const network = networkSnapshotSchema.safeParse(data)
+        if (!network.success) {
+          reportServiceError('Invalid network information', network.error)
+          throw new RequestError(503, 'Votre réseau est momentanément indisponible.')
+        }
+        return sendJson(res, 200, network.data)
+      }
+
       if (action === 'save' || action === 'sci-di') {
         const label = action === 'save' ? 'SAVE' : 'SCI-DI'
         const user = await requireUser(client)
@@ -498,11 +516,44 @@ export function createPortalHandler(env: Environment = process.env, confirmation
         return sendJson(res, 200, learning.data)
       }
 
-      if (!['signup', 'signin', 'application', 'consent', 'workspace-write', 'save-write', 'sci-di-write'].includes(action ?? '')) {
+      if (![
+        'signup', 'signin', 'forgot-password', 'resend-confirmation', 'reset-password',
+        'application', 'consent', 'workspace-write', 'save-write', 'sci-di-write',
+      ].includes(action ?? '')) {
         throw new RequestError(404, 'Service introuvable.')
       }
       requireSameOrigin(req, config)
       const body = await readJson(req)
+
+      if (action === 'forgot-password') {
+        const parsed = emailOnlySchema.safeParse(body)
+        if (!parsed.success) throw new RequestError(400, parsed.error.issues[0]?.message ?? 'Indiquez une adresse électronique valide.')
+        const { error } = await client.auth.resetPasswordForEmail(parsed.data.email, {
+          redirectTo: new URL('/api/confirm?flow=recovery', config.appUrl).href,
+        })
+        if (error?.status === 429) throw new RequestError(429, 'Trop de tentatives. Veuillez réessayer plus tard.')
+        if (error && (!error.status || error.status >= 500)) {
+          reportServiceError('Unable to send password reset', error)
+          throw new RequestError(503, 'Le service est momentanément indisponible. Réessayez plus tard.')
+        }
+        return sendJson(res, 200, { message: 'Si cette adresse correspond à un compte, un message de réinitialisation vous sera envoyé.' })
+      }
+
+      if (action === 'resend-confirmation') {
+        const parsed = emailOnlySchema.safeParse(body)
+        if (!parsed.success) throw new RequestError(400, parsed.error.issues[0]?.message ?? 'Indiquez une adresse électronique valide.')
+        const { error } = await client.auth.resend({
+          type: 'signup',
+          email: parsed.data.email,
+          options: { emailRedirectTo: new URL('/api/confirm', config.appUrl).href },
+        })
+        if (error?.status === 429) throw new RequestError(429, 'Trop de tentatives. Veuillez réessayer plus tard.')
+        if (error && (!error.status || error.status >= 500)) {
+          reportServiceError('Unable to resend confirmation', error)
+          throw new RequestError(503, 'Le service est momentanément indisponible. Réessayez plus tard.')
+        }
+        return sendJson(res, 200, { message: 'Si cette adresse correspond à un compte non confirmé, un nouveau message vous sera envoyé.' })
+      }
 
       if (action === 'signup') {
         const parsed = registrationSchema.safeParse(body)
@@ -548,6 +599,21 @@ export function createPortalHandler(env: Environment = process.env, confirmation
         throw new RequestError(400, 'La requête contient des données inattendues.')
       }
       const user = await requireUser(client)
+
+      if (action === 'reset-password') {
+        const parsed = resetPasswordSchema.safeParse(body)
+        if (!parsed.success) throw new RequestError(400, parsed.error.issues[0]?.message ?? 'Vérifiez le mot de passe saisi.')
+        const { error } = await client.auth.updateUser({ password: parsed.data.password })
+        if (error) {
+          if (error.status === 429) throw new RequestError(429, 'Trop de tentatives. Veuillez réessayer plus tard.')
+          if (!error.status || error.status >= 500) {
+            reportServiceError('Unable to reset password', error)
+            throw new RequestError(503, 'Le service est momentanément indisponible. Réessayez plus tard.')
+          }
+          throw new RequestError(400, 'Le mot de passe n’a pas pu être modifié. Demandez un nouveau lien.')
+        }
+        return sendJson(res, 200, { message: 'Votre mot de passe a été modifié.' })
+      }
 
       if (action === 'consent') {
         const parsed = consentSchema.safeParse(body)

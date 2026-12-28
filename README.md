@@ -106,8 +106,9 @@ d'adhésion et du PDHF, la durée de conservation et les droits des personnes.
    `supabase/migrations/20261116000000_member_portal.sql`, puis
    `supabase/migrations/20261119000000_workspace.sql`, puis
    `supabase/migrations/20261122000000_save_evaluations.sql`, puis
-   `supabase/migrations/20261122010000_scidi_evaluations.sql`, avec un compte
-   administrateur PostgreSQL. Cette dernière migration conserve les données et
+   `supabase/migrations/20261122010000_scidi_evaluations.sql`, puis
+   `supabase/migrations/20261123000000_network_badges.sql` (réseau de parrainage,
+   grades et badges), avec un compte administrateur PostgreSQL. Cette dernière migration conserve les données et
    les fonctions SAVE existantes et ajoute la séparation des deux espaces dans
    leur stockage commun. L'extension `pgcrypto` doit être installée dans le
    schéma `extensions`. Appliquer la nouvelle migration avant de mettre en
@@ -120,9 +121,11 @@ d'adhésion et du PDHF, la durée de conservation et les droits des personnes.
    requêtes `POST /api/portal` au niveau de Vercel/WAF : les appels Auth étant
    effectués côté serveur, les limites Supabase peuvent autrement s'appliquer à
    l'adresse du serveur plutôt qu'à chaque visiteur. Désactiver les autres
-   méthodes d'inscription non prises en charge. Ajouter l'URL exacte `APP_URL`
-   suivie de `/api/confirm` aux URL de redirection autorisées et vérifier que
-   le modèle de confirmation utilise le lien Supabase de confirmation. Le lien
+      méthodes d'inscription non prises en charge. Ajouter les URL `APP_URL/api/confirm`
+   et `APP_URL/api/confirm?flow=recovery` (ou le motif `APP_URL/api/confirm*`) aux
+   URL de redirection autorisées et vérifier que le modèle de confirmation utilise
+   le lien Supabase de confirmation. Le second lien sert au rétablissement du mot
+   de passe. Le lien
    PKCE doit être ouvert dans le même navigateur que celui utilisé pour
    l'inscription.
 3. Créer un secret aléatoire de 32 octets sous forme de 64 caractères
@@ -198,6 +201,24 @@ autorisé. Journaliser et contrôler séparément ces interventions directes en
 base. Le retrait d'un accès à COPRO-HI suspend la consultation et la
 modification des projets par le membre sans les supprimer.
 
+Les membres peuvent aussi demander un nouveau mot de passe ou un nouveau courriel
+ de confirmation depuis la page de connexion. Le lien de réinitialisation est
+ valable selon la durée configurée dans Supabase Auth.
+
+### Réseau MLM, grade et badges
+
+Chaque compte peut être rattaché à un parrain au moment de l'inscription : le
+formulaire accepte un code HUMANET facultatif, également prérempli par un lien
+`/inscription?parrain=HUM-...`. Le parrain doit être un compte confirmé. Le tableau
+de bord membre affiche le code et le lien de parrainage, le parrain, les filleuls
+par génération de +H1G à +H9G, le total du réseau et le grade (`Candidat`,
+`Participant PDHF`, `Membre`, `Ambassadeur`). Les badges sont calculés à partir
+des données réelles du membre : compte confirmé, candidature, admission, accès
+SAVE, SCI-DI et COPRO-HI, projets, étapes validées et présence d'un réseau. Le
+réseau est informatif : aucune commission, aucun paiement et aucun gain ne sont
+calculés automatiquement. Les règles financières éventuelles restent soumises à
+validation juridique.
+
 Pour fermer à nouveau le service, définir `PORTAL_ENABLED=false`,
 `PORTAL_READINESS_CONFIRMED=false` et
 `is_open=false` dans `private.portal_settings`. Une session existante peut
@@ -208,6 +229,36 @@ et des droits des personnes. Le rétablissement de mot de passe, le renvoi
 automatique du courriel, la gestion des suppressions et une authentification
 renforcée pour les responsables restent à prévoir avant une exploitation
 autonome.
+
+## Déploiement sur un VPS avec le script
+
+Le fichier `server/index.ts` sert l'interface compilée (`dist`) et les deux routes
+`/api/portal` et `/api/confirm` sur un seul port Node. Il remplace les fonctions
+Vercel pour un hébergement classique. Le script `deploy/vps-deploy.sh` installe
+Node.js, pnpm, Nginx et le service systemd, compile le projet et configure le
+reverse proxy. Il cible Ubuntu ou Debian avec un accès `sudo`.
+
+1. Copier le projet sur le VPS, puis créer `.env.production` à partir de
+   `.env.example` et renseigner `APP_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+   `PORTAL_SIGNING_SECRET`, `PORTAL_ENABLED` et `PORTAL_READINESS_CONFIRMED`.
+   `APP_URL` doit être l'adresse publique HTTPS du VPS, sans chemin.
+2. Lancer le script depuis la racine du projet :
+
+   ```bash
+   sudo bash deploy/vps-deploy.sh
+   ```
+
+   Pour activer automatiquement HTTPS avec Let's Encrypt :
+   `sudo LETSENCRYPT_EMAIL=vous@exemple.org bash deploy/vps-deploy.sh`.
+3. Le script affiche les contrôles à faire avant ouverture : appliquer toutes les
+   migrations Supabase, autoriser les URL de retour dans Supabase Auth, renseigner
+   `private.portal_settings`, puis passer `PORTAL_ENABLED=true` et
+   `PORTAL_READINESS_CONFIRMED=true` dans `/opt/humanet/.env.production` et
+   redémarrer le service (`sudo systemctl restart humanet`).
+
+Pour un essai local du serveur après `pnpm build` :
+`node --env-file=.env.local server/index.ts`. Sur un VPS, le script utilise
+`/opt/humanet` par défaut ; `APP_DIR` et `PORT` peuvent être remplacés.
 
 ## Vérification locale
 

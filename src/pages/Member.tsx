@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, FileText, LogOut } from 'lucide-react'
 
 import { PortalFrame } from '@/components/PortalFrame'
+import { MemberNetwork } from '@/components/MemberNetwork'
 import { MemberWorkspace } from '@/components/MemberWorkspace'
 import type { Member, PublicConfiguration } from '@/lib/member-schema'
 import { acceptCurrentTerms, getMember, PortalError, signOut, submitApplication } from '@/lib/portal-api'
@@ -33,6 +34,7 @@ function MemberContent({ configuration }: { configuration: OpenConfiguration }) 
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const confirmation = new URLSearchParams(window.location.search).get('confirmation')
 
   useEffect(() => {
     let active = true
@@ -159,6 +161,9 @@ function MemberContent({ configuration }: { configuration: OpenConfiguration }) 
 
       {error && <div className="portal-alert" role="alert">{error}</div>}
       {message && <div className="portal-feedback" role="status">{message}</div>}
+      {confirmation === 'ok' && (
+        <div className="portal-feedback" role="status">Votre adresse électronique est confirmée. Bienvenue dans votre espace.</div>
+      )}
 
       {member.requiresUpdatedConsent && (
         <section className="member-section member-consent" aria-labelledby="updated-terms-title">
@@ -201,6 +206,7 @@ function MemberContent({ configuration }: { configuration: OpenConfiguration }) 
           ))}
         </dl>
       </section>
+      {!member.requiresUpdatedConsent && <MemberNetwork />}
       {!member.requiresUpdatedConsent && <MemberWorkspace />}
       <Link className="text-link" to="/program">Revoir le parcours PDHF <ArrowRight size={15} aria-hidden="true" /></Link>
     </div>

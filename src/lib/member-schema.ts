@@ -28,6 +28,15 @@ const email = z.email('Indiquez une adresse électronique valide.').max(254).tra
 const password = z.string()
   .refine((value) => [...value].length >= 12, 'Le mot de passe doit comporter au moins 12 caractères.')
   .refine((value) => new TextEncoder().encode(value).length <= 72, 'Le mot de passe ne doit pas dépasser 72 octets.')
+export const sponsorCodeSchema = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim().toUpperCase() : value),
+  z.union([
+    z.literal(''),
+    z.string().regex(/^HUM-[A-F0-9]{32}$/, 'Le code de parrainage est invalide.'),
+  ]).optional().default(''),
+).transform((value) => value || null)
+
+const sponsorCode = sponsorCodeSchema
 
 export const registrationSchema = z.strictObject({
   firstName: shortText('Le prénom', 1, 80),
@@ -38,10 +47,15 @@ export const registrationSchema = z.strictObject({
   phone,
   email,
   password,
+  sponsorCode,
   acceptedTerms: z.literal(true, { error: 'Vous devez accepter les conditions et la politique de confidentialité.' }),
   termsVersion: z.string().min(1).max(80),
   privacyVersion: z.string().min(1).max(80),
 })
+
+export const emailOnlySchema = z.strictObject({ email })
+
+export const resetPasswordSchema = z.strictObject({ password })
 
 export const signInSchema = z.strictObject({
   email,
@@ -49,6 +63,11 @@ export const signInSchema = z.strictObject({
 })
 
 export type Registration = z.infer<typeof registrationSchema>
+
+export function sponsorCodeError(value: string): string {
+  const parsed = sponsorCodeSchema.safeParse(value)
+  return parsed.success ? '' : (parsed.error.issues[0]?.message ?? 'Le code de parrainage est invalide.')
+}
 
 export const publicConfigurationSchema = z.discriminatedUnion('available', [
   z.object({

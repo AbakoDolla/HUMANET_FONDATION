@@ -788,3 +788,31 @@ section[id], article[id], footer[id], div[id="mission"] { scroll-margin-top: 112
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* Réseau MLM, grades, badges et formulaires de connexion */
+.portal-alert--spaced { margin-top: 18px; }
+.portal-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
+.portal-links .text-link { font-size: 0.8rem; }
+.portal-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; font-size: 0.82rem; }
+.network-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.network-grade { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: oklch(0.93 0.045 248); color: var(--blue); font-size: 0.76rem; font-weight: 800; }
+.network-referral { display: grid; gap: 10px; margin-top: 14px; padding: 18px; border-radius: 12px; background: oklch(0.96 0.025 248); }
+.network-referral label { color: var(--navy); font-size: 0.82rem; font-weight: 800; }
+.network-referral__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.network-referral__row input { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1px solid oklch(0.78 0.04 250); border-radius: 9px; background: white; color: var(--navy); font: inherit; font-size: 0.82rem; }
+.network-referral .network-note { padding-top: 4px; font-size: 0.78rem; }
+.network-generations { display: grid; gap: 4px; }
+.network-members { display: grid; gap: 8px; margin: 6px 0 10px; padding: 0; list-style: none; }
+.network-members li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 9px 12px; border-radius: 9px; background: oklch(0.96 0.025 248); font-size: 0.82rem; }
+.network-members span { color: oklch(0.43 0.045 252); font-size: 0.72rem; overflow-wrap: anywhere; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.badge { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid oklch(0.89 0.025 250); border-radius: 12px; background: oklch(0.985 0.006 248); opacity: 0.62; }
+.badge--earned { border-color: oklch(0.74 0.09 85); background: oklch(0.98 0.035 90); opacity: 1; }
+.badge__icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: oklch(0.92 0.03 250); color: oklch(0.45 0.04 252); }
+.badge--earned .badge__icon { background: var(--navy); color: oklch(0.86 0.12 85); }
+.badge strong { display: block; color: var(--navy); font-size: 0.86rem; }
+.badge p { margin-top: 3px; }
+.badge small { display: inline-block; margin-top: 6px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: oklch(0.45 0.04 252); }
+.badge--earned small { color: oklch(0.42 0.1 70); }
+
+.portal-alert .button { margin-top: 10px; }

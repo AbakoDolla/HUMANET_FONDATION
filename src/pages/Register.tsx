@@ -4,7 +4,7 @@ import { ArrowRight, MailCheck } from 'lucide-react'
 
 import { PortalField } from '@/components/PortalField'
 import { PortalFrame } from '@/components/PortalFrame'
-import { registrationSchema, type PublicConfiguration } from '@/lib/member-schema'
+import { registrationSchema, sponsorCodeError, type PublicConfiguration } from '@/lib/member-schema'
 import { PortalError, signUp } from '@/lib/portal-api'
 
 const emptyFields = {
@@ -17,12 +17,16 @@ const emptyFields = {
   email: '',
   password: '',
   confirmation: '',
+  sponsorCode: '',
 }
 
 type OpenConfiguration = Extract<PublicConfiguration, { available: true }>
 
 function RegisterForm({ configuration }: { configuration: OpenConfiguration }) {
-  const [fields, setFields] = useState(emptyFields)
+  const [fields, setFields] = useState({
+    ...emptyFields,
+    sponsorCode: new URLSearchParams(window.location.search).get('parrain') ?? '',
+  })
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState('')
@@ -32,6 +36,12 @@ function RegisterForm({ configuration }: { configuration: OpenConfiguration }) {
   const change = (name: keyof typeof emptyFields, value: string) => {
     setFields((current) => ({ ...current, [name]: value }))
     setErrors((current) => ({ ...current, [name]: '' }))
+  }
+
+  const checkSponsorCode = () => {
+    const value = fields.sponsorCode.trim().toUpperCase()
+    if (value !== fields.sponsorCode) setFields((current) => ({ ...current, sponsorCode: value }))
+    setErrors((current) => ({ ...current, sponsorCode: sponsorCodeError(value) }))
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -114,6 +124,10 @@ function RegisterForm({ configuration }: { configuration: OpenConfiguration }) {
             value={fields.password} onChange={(event) => change('password', event.target.value)} error={errors.password} />
           <PortalField id="password-confirmation" label="Confirmer le mot de passe" type="password" autoComplete="new-password" required
             value={fields.confirmation} onChange={(event) => change('confirmation', event.target.value)} error={errors.confirmation} />
+          <PortalField id="sponsor-code" label="Code de parrainage (facultatif)" autoComplete="off" maxLength={40}
+            hint="Code HUMANET de la personne qui vous parraine, par exemple via son lien d’inscription."
+            value={fields.sponsorCode} onChange={(event) => change('sponsorCode', event.target.value)}
+            onBlur={checkSponsorCode} error={errors.sponsorCode} />
         </div>
         <div className="portal-consent">
           <label htmlFor="accepted-terms">

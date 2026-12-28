@@ -3,6 +3,7 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { ArrowRight, ChevronDown, LogIn, Menu, UsersRound, X } from 'lucide-react'
 
 import { Brand } from '@/components/Brand'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { entities } from '@/data/entities'
 
 const navigation = [
@@ -154,6 +155,7 @@ export function Header() {
         </nav>
 
         <div className="header-actions">
+          <LanguageSwitcher />
           <Link className="header-member" to="/espace-membre">
             <UsersRound size={15} aria-hidden="true" />
             Espace membre

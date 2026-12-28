@@ -1,0 +1,19 @@
+# Variables d'environnement
+.env
+.env.local
+!.env.example
+
+# Sandbox Weglot (données locales)
+.weglot-sandbox/
+
+# Sorties générées par Weglot
+public/translations/
+src/weglot/metadata-*
+src/weglot/*.log
+
+# Dépendances et sorties de build
+node_modules/
+dist/
+
+# Captures de vérification
+out/

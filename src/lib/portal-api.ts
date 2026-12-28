@@ -7,6 +7,7 @@ import {
   type PublicConfiguration,
   type Registration,
 } from '@/lib/member-schema'
+import { networkSnapshotSchema, type NetworkSnapshot } from '@/lib/network-schema'
 import {
   saveWorkspaceSchema,
   sciDiWorkspaceSchema,
@@ -79,6 +80,24 @@ export async function signIn(email: string, password: string) {
 
 export async function signOut() {
   await request('signout', 'POST', {})
+}
+
+export async function requestPasswordReset(email: string) {
+  await request('forgot-password', 'POST', { email })
+}
+
+export async function resetPassword(password: string) {
+  await request('reset-password', 'POST', { password })
+}
+
+export async function resendConfirmation(email: string) {
+  await request('resend-confirmation', 'POST', { email })
+}
+
+export async function getNetwork(): Promise<NetworkSnapshot> {
+  const parsed = networkSnapshotSchema.safeParse(await request('network', 'GET'))
+  if (!parsed.success) throw new PortalError(0, 'Les informations du réseau reçues sont invalides.')
+  return parsed.data
 }
 
 export async function submitApplication() {

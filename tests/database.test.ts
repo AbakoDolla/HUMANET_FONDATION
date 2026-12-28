@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { networkSnapshotSchema } from '../src/lib/network-schema.ts'
 import { saveWorkspaceSchema, sciDiWorkspaceSchema, type Workspace } from '../src/lib/workspace-schema.ts'
 import { createPortalHandler } from '../server/portal.ts'
 
@@ -180,6 +181,8 @@ beforeAll(async () => {
   await db.exec('reset role')
   const sciDiMigration = await readFile(new URL('../supabase/migrations/20261122010000_scidi_evaluations.sql', import.meta.url), 'utf8')
   await db.exec(sciDiMigration)
+  const networkMigration = await readFile(new URL('../supabase/migrations/20261123000000_network_badges.sql', import.meta.url), 'utf8')
+  await db.exec(networkMigration)
   await asUser(userA)
   saveAfterUpgrade = await saveSnapshot(userA)
   await expect(saveCommand(userA, 'save-exercise-publish', {
@@ -904,6 +907,54 @@ describe.each([
 afterAll(async () => {
   await db.close()
 }, 30_000)
+
+describe('PostgreSQL network, grade and badges', () => {
+  async function networkSnapshot(userId: string) {
+    const proof = signedProof('network-read', userId)
+    const result = await db.query<{ snapshot: unknown }>(
+      'select public.portal_network_snapshot($1, $2) as snapshot', [proof.payload, proof.signature],
+    )
+    return networkSnapshotSchema.parse(result.rows[0].snapshot)
+  }
+
+  it('links a sponsor, counts nine generations and awards badges', async () => {
+    await openPortal()
+    await createUser(userA)
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [userA])
+    const sponsorCode = (await db.query<{ humanet_id: string }>(
+      'select humanet_id from public.member_profiles where user_id = $1', [userA],
+    )).rows[0].humanet_id
+    await expect(createUser(userB, { ...metadata, sponsorCode: 'HUM-00000000000000000000000000000000' }))
+      .rejects.toThrow('Invalid sponsor code')
+    await createUser(userB, { ...metadata, sponsorCode })
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [userB])
+
+    await asUser(userA)
+    const sponsorView = await networkSnapshot(userA)
+    expect(sponsorView.referralCode).toBe(sponsorCode)
+    expect(sponsorView.sponsor).toBeNull()
+    expect(sponsorView.total).toBe(1)
+    expect(sponsorView.generations).toHaveLength(9)
+    expect(sponsorView.generations[0]).toMatchObject({ generation: 1, count: 1 })
+    expect(sponsorView.generations[1]).toMatchObject({ generation: 2, count: 0 })
+    expect(sponsorView.generations[0].members[0]).toMatchObject({ firstName: 'Alex', lastName: 'Exemple' })
+    expect(sponsorView.grade).toBe('candidat')
+    expect(sponsorView.badges).toEqual(expect.arrayContaining(['bienvenue', 'parrain']))
+    const forged = signedProof('network-read', userA)
+    await expect(db.query('select public.portal_network_snapshot($1, $2)', [forged.payload, '00'.repeat(32)]))
+      .rejects.toThrow('not authorized')
+    await db.exec('reset role')
+
+    await asUser(userB)
+    await submit(userB)
+    const memberView = await networkSnapshot(userB)
+    expect(memberView.sponsor).toMatchObject({ humanetId: sponsorCode })
+    expect(memberView.total).toBe(0)
+    expect(memberView.badges).toEqual(expect.arrayContaining(['bienvenue', 'candidature']))
+    expect(memberView.badges).not.toContain('parrain')
+    await db.exec('reset role')
+  })
+})
 
 describe('PostgreSQL member and application safeguards', () => {
   it('starts closed and rejects direct registrations or opening without legal documents', async () => {
