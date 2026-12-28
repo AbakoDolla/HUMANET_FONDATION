@@ -1,0 +1,3 @@
+allowBuilds:
+  lmdb: true
+  msgpackr-extract: true
