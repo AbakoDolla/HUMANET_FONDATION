@@ -18,6 +18,7 @@ import { entities } from '@/data/entities'
 import { EcosystemPage } from '@/pages/Ecosystem'
 import { EntityPage } from '@/pages/Entity'
 import { Home } from '@/pages/Home'
+import { PrivacyPage, TermsPage } from '@/pages/Legal'
 import { MemberPage } from '@/pages/Member'
 import { ProgramPage } from '@/pages/Program'
 import { RegisterPage } from '@/pages/Register'
@@ -51,6 +52,12 @@ function Layout() {
     } else if (routePath === '/ecosysteme') {
       title = 'Notre écosystème — HUMANET FOUNDATION'
       description = 'Découvrez l’architecture prévue de la plateforme et les rôles des neuf entités.'
+    } else if (routePath === '/conditions-utilisation') {
+      title = 'Conditions d’utilisation — HUMANET FOUNDATION'
+      description = 'Conditions d’utilisation du site et de l’espace membre HUMANET.'
+    } else if (routePath === '/politique-confidentialite') {
+      title = 'Politique de confidentialité — HUMANET FOUNDATION'
+      description = 'Politique de confidentialité et traitement des données personnelles.'
     } else if (routePath.startsWith('/entities/')) {
       const entity = entities.find((item) => item.slug === routePath.slice('/entities/'.length))
       title = entity ? `${entity.name} — HUMANET FOUNDATION` : 'Entité introuvable — HUMANET FOUNDATION'
@@ -127,9 +134,19 @@ const memberRoute = createRoute({
   path: '/espace-membre',
   component: MemberPage,
 })
+const termsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/conditions-utilisation',
+  component: TermsPage,
+})
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/politique-confidentialite',
+  component: PrivacyPage,
+})
 
 const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, entityRoute, programRoute, ecosystemRoute, registerRoute, signInRoute, memberRoute]),
+  routeTree: rootRoute.addChildren([homeRoute, entityRoute, programRoute, ecosystemRoute, registerRoute, signInRoute, memberRoute, termsRoute, privacyRoute]),
 })
 
 declare module '@tanstack/react-router' {

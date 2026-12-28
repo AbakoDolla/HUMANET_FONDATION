@@ -34,6 +34,8 @@ describe('Registration validation', () => {
     expect(registrationSchema.safeParse({ ...valid, sponsorCode: 'hum-1234567890abcdef1234567890abcdef' }))
       .toMatchObject({ success: true, data: { sponsorCode: 'HUM-1234567890ABCDEF1234567890ABCDEF' } })
     expect(registrationSchema.safeParse({ ...valid, sponsorCode: 'HUM-123' }).success).toBe(false)
+    expect(registrationSchema.safeParse({ ...valid, sponsorCode: null }))
+      .toMatchObject({ success: true, data: { sponsorCode: null } })
   })
 
   it('rejects invalid dates, phone numbers and unexpected fields', () => {

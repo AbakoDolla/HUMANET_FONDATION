@@ -29,7 +29,10 @@ const password = z.string()
   .refine((value) => [...value].length >= 12, 'Le mot de passe doit comporter au moins 12 caractères.')
   .refine((value) => new TextEncoder().encode(value).length <= 72, 'Le mot de passe ne doit pas dépasser 72 octets.')
 export const sponsorCodeSchema = z.preprocess(
-  (value) => (typeof value === 'string' ? value.trim().toUpperCase() : value),
+  (value) => {
+    if (typeof value === 'string') return value.trim().toUpperCase()
+    return value === null || value === undefined ? '' : value
+  },
   z.union([
     z.literal(''),
     z.string().regex(/^HUM-[A-F0-9]{32}$/, 'Le code de parrainage est invalide.'),

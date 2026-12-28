@@ -103,8 +103,8 @@ export function Footer() {
               </>
             ) : (
               <>
-                <button type="button" onClick={() => showPending('Conditions d’utilisation')}>Conditions d’utilisation</button>
-                <button type="button" onClick={() => showPending('Politique de confidentialité')}>Politique de confidentialité</button>
+                <Link to="/conditions-utilisation">Conditions d’utilisation</Link>
+                <Link to="/politique-confidentialite">Politique de confidentialité</Link>
               </>
             )}
           </div>
