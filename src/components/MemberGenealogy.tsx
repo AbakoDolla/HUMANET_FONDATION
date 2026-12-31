@@ -22,6 +22,7 @@ import {
   type GenealogySnapshot,
 } from '@/lib/genealogy-schema'
 import { getGenealogy, PortalError } from '@/lib/portal-api'
+import { computeSaveRanks, saveRankRule } from '@/lib/save-rank'
 
 function PersonAvatar({
   firstName, lastName, photoUrl, tone = 'blue',
@@ -77,6 +78,8 @@ export function MemberGenealogy() {
   }, [reloadKey])
 
   const data = state.kind === 'ready' ? state.data : null
+  const ranks = useMemo(() => (data ? computeSaveRanks(data) : null), [data])
+  const myRank = ranks ? saveRankRule(ranks.me.code) : null
 
   const treeNodes = useMemo<GenealogyTreeNode[]>(() => {
     if (!data) return []
@@ -215,6 +218,10 @@ export function MemberGenealogy() {
             <dt>Niveau de positionnement</dt>
             <dd>{positionLabel(profile.positionLevel, profile.isRoot)}</dd>
           </div>
+          <div>
+            <dt>Niveau SAVE</dt>
+            <dd>{myRank ? `${myRank.code} — ${myRank.name}` : '—'}</dd>
+          </div>
           <div><dt>Statut du compte</dt><dd><StatusBadge status={profile.accountStatus} /></dd></div>
           <div className="gen-identity-wide">
             <dt>Parrain direct</dt>
@@ -228,7 +235,9 @@ export function MemberGenealogy() {
         <p className="gen-note">
           <Info size={14} aria-hidden="true" />
           Le niveau de positionnement décrit uniquement la place dans la chaîne de parrainage.
-          Il est distinct du grade, des qualifications et des droits à commission.
+          Le niveau SAVE est calculé sur l’arbre réel : SAVER à l’inscription, LBB.A avec 1 filleul direct,
+          LBS.A quand un filleul direct parraine à son tour, LBG.A quand la chaîne atteint 3 filleuls directs.
+          Il est distinct du grade de l’espace membre et des droits à commission.
         </p>
       </section>
 
@@ -248,6 +257,10 @@ export function MemberGenealogy() {
         <div className="gen-stat">
           <span className="gen-stat__icon gen-stat__icon--violet"><Network size={18} aria-hidden="true" /></span>
           <div><span>Réseau descendant</span><strong>{data.totalDownline}</strong><small>{data.indirectCount} filleul{data.indirectCount > 1 ? 's' : ''} indirect{data.indirectCount > 1 ? 's' : ''}</small></div>
+        </div>
+        <div className="gen-stat">
+          <span className="gen-stat__icon gen-stat__icon--gold"><ShieldCheck size={18} aria-hidden="true" /></span>
+          <div><span>Niveau SAVE</span><strong>{myRank ? myRank.code : '—'}</strong><small>{myRank ? myRank.name : 'Calculé sur l’arbre'}</small></div>
         </div>
       </div>
 
@@ -457,6 +470,7 @@ export function MemberGenealogy() {
                       <th scope="col">Relation</th>
                       <th scope="col">Profondeur</th>
                       <th scope="col">Position</th>
+                      <th scope="col">Niveau SAVE</th>
                       <th scope="col">Statut</th>
                       <th scope="col">Inscription</th>
                       <th scope="col"><span className="sr-only">Action</span></th>
@@ -486,6 +500,7 @@ export function MemberGenealogy() {
                         </td>
                         <td>Niveau {person.depth}</td>
                         <td>Niveau {person.positionLevel}</td>
+                        <td><span className="m-tag">{ranks?.byUser.get(person.userId)?.code ?? '—'}</span></td>
                         <td><StatusBadge status={person.accountStatus} /></td>
                         <td>{formatLongDate(person.joinedAt)}</td>
                         <td>

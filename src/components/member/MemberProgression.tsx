@@ -256,8 +256,10 @@ export function ProgressionView({
                 <ChevronRightIcon />
               </summary>
               <p className="m-note">
-                Ce référentiel est présenté à titre informatif. L’attribution officielle des rangs n’est pas encore activée :
-                aucun rang n’est attribué automatiquement.
+                Ce référentiel est présenté à titre informatif. Le niveau SAVE suit la chaîne de parrainage réelle :
+                SAVER = nouveau participant inscrit, sans filleul direct ; LBB.A = au moins 1 filleul direct ;
+                LBS.A = un filleul direct qui a lui-même parrainé au moins 1 personne ; LBG.A = une chaîne de
+                3 filleuls directs. Les niveaux supérieurs restent attribués par les responsables.
               </p>
               <ol className="m-levels">
                 {hierarchyLevels.map((level) => (

@@ -9,15 +9,9 @@ import type { Loadable } from '@/lib/member-format'
 import type { GenealogySnapshot } from '@/lib/genealogy-schema'
 import type { NetworkSnapshot } from '@/lib/network-schema'
 import { getGenealogy, PortalError } from '@/lib/portal-api'
+import { computeSaveRanks, saveRankRule } from '@/lib/save-rank'
 
 type PdhfMode = 'plan' | 'work'
-
-type StructuralCounts = {
-  direct: number
-  directWithChild: number
-  directWithGrandchild: number
-  maxDepth: number
-}
 
 function useGenealogy(enabled: boolean) {
   const [state, setState] = useState<Loadable<GenealogySnapshot>>({ kind: 'loading' })
@@ -42,24 +36,6 @@ function useGenealogy(enabled: boolean) {
   return state
 }
 
-function structuralCounts(genealogy: GenealogySnapshot | null): StructuralCounts | null {
-  if (!genealogy) return null
-  const children = new Map<string, string[]>()
-  for (const member of genealogy.downline) {
-    if (!member.sponsorUserId) continue
-    const list = children.get(member.sponsorUserId) ?? []
-    list.push(member.userId)
-    children.set(member.sponsorUserId, list)
-  }
-  const directUsers = children.get(genealogy.profile.userId) ?? []
-  const directWithChild = directUsers.filter((userId) => (children.get(userId)?.length ?? 0) > 0).length
-  const directWithGrandchild = directUsers.filter((userId) =>
-    (children.get(userId) ?? []).some((childId) => (children.get(childId)?.length ?? 0) > 0),
-  ).length
-  const maxDepth = genealogy.downline.reduce((max, member) => Math.max(max, member.depth), 0)
-  return { direct: directUsers.length, directWithChild, directWithGrandchild, maxDepth }
-}
-
 function CheckLine({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
     <li className={ok ? 'pdhf-check is-ok' : 'pdhf-check'}>
@@ -80,11 +56,11 @@ function PersonalPdhf({ portal, network, genealogy, onGenealogy }: {
 
   const data = network.data
   const gen1 = data.generations.find((item) => item.generation === 1)?.count ?? 0
-  const counts = !onGenealogy ? null : genealogy.kind === 'ready' ? structuralCounts(genealogy.data) : null
-  const direct = counts?.direct ?? gen1
-  const eligibleBronze = direct >= 1
-  const eligibleSilver = counts ? counts.directWithChild >= 1 : false
-  const eligibleGold = counts ? counts.directWithGrandchild >= 1 : false
+  const ranks = !onGenealogy ? null : genealogy.kind === 'ready' ? computeSaveRanks(genealogy.data) : null
+  const myInfo = ranks?.me ?? null
+  const myRank = myInfo ? saveRankRule(myInfo.code) : null
+  const direct = myInfo?.direct ?? gen1
+  const maxDepth = myInfo?.depth ?? 0
   const maxGeneration = [...data.generations].reverse().find((item) => item.count > 0)?.generation ?? 0
 
   return (
@@ -92,15 +68,16 @@ function PersonalPdhf({ portal, network, genealogy, onGenealogy }: {
       <div className="portal-stats">
         <PortalStat icon={Users} label="Filleuls directs" value={direct} note="Génération 1" />
         <PortalStat icon={Network} label="Réseau total (N)" value={data.total} note="Neuf générations" />
-        <PortalStat icon={GitFork} label="Génération la plus profonde" value={maxGeneration > 0 ? `G${maxGeneration}` : '—'} note={counts ? `Profondeur ${counts.maxDepth}` : 'Selon votre réseau réel'} />
+        <PortalStat icon={GitFork} label="Génération la plus profonde" value={maxGeneration > 0 ? `G${maxGeneration}` : '—'} note={myInfo ? `Profondeur ${maxDepth}` : 'Selon votre réseau réel'} />
+        <PortalStat icon={Award} label="Niveau SAVE" value={myRank ? myRank.code : '—'} note={myRank ? myRank.name : 'Calculé sur votre arbre'} />
         <PortalStat icon={Award} label="Grade HUMANET" value={gradeLabels[data.grade]} note="Grade de l’espace membre" />
       </div>
 
       <section className="portal-panel">
         <div className="portal-panel__head">
           <div>
-            <span className="portal-eyebrow">Conditions SAVE calculées sur votre arbre réel</span>
-            <h2>Accès aux paliers ambassadeurs</h2>
+            <span className="portal-eyebrow">Niveau SAVE calculé sur votre arbre réel</span>
+            <h2>Votre niveau SAVE et son évolution</h2>
           </div>
           <Award size={18} aria-hidden="true" />
         </div>
@@ -111,21 +88,30 @@ function PersonalPdhf({ portal, network, genealogy, onGenealogy }: {
           <div className="portal-alert" role="alert">{genealogy.message}</div>
         )}
         <ul className="pdhf-checks">
-          <CheckLine ok={eligibleBronze}>
+          <CheckLine ok={direct >= 1}>
             <strong>LBB.A</strong> — au moins 1 filleul direct ({direct} actuellement).
           </CheckLine>
-          <CheckLine ok={eligibleSilver}>
-            <strong>LBS.A</strong> — au moins 1 filleul direct ayant lui-même au moins 1 filleul direct ({counts?.directWithChild ?? '—'} actuellement).
+          <CheckLine ok={maxDepth >= 2}>
+            <strong>LBS.A</strong> — au moins 1 filleul direct ayant lui-même au moins 1 filleul direct.
           </CheckLine>
-          <CheckLine ok={eligibleGold}>
-            <strong>LBG.A</strong> — au moins 1 filleul direct ayant un filleul direct qui a lui-même au moins 1 filleul direct ({counts?.directWithGrandchild ?? '—'} actuellement).
+          <CheckLine ok={maxDepth >= 3}>
+            <strong>LBG.A</strong> — au moins 1 filleul direct ayant un filleul direct qui a lui-même au moins 1 filleul direct.
+          </CheckLine>
+          <CheckLine ok={(myInfo?.directGold ?? 0) >= 2}>
+            <strong>LB.A1</strong> — au moins 2 LBG.A référés ou parrainés ({myInfo?.directGold ?? 0} filleul{(myInfo?.directGold ?? 0) > 1 ? 's' : ''} direct{(myInfo?.directGold ?? 0) > 1 ? 's' : ''} au niveau LBG.A).
           </CheckLine>
         </ul>
+        {myRank && (
+          <p className="portal-hint">
+            <strong>Niveau actuel : {myRank.code} — {myRank.name}.</strong> {myRank.condition} {myRank.next}
+          </p>
+        )}
         <p className="portal-hint">
-          Ces indicateurs sont calculés à partir des liens de parrainage réels de {portal.name}. Ils ne changent pas
-          automatiquement votre grade : l’attribution reste faite par les responsables. Les conditions des paliers
-          supérieurs dépendent du grade des filleuls (LBG.A, LB.S2, LB.P2, IDR, FRT) et ne sont pas vérifiables
-          automatiquement avec les données actuelles.
+          Ce niveau est calculé automatiquement à partir des liens de parrainage réels de {portal.name}.
+          À l’inscription, chaque nouveau participant entre comme SAVER. Il devient ensuite LBB.A, LBS.A puis LBG.A
+          quand la chaîne de parrainage sous lui s’agrandit. Le grade de l’espace membre reste attribué par les
+          responsables. Les conditions des paliers au-dessus de LB.A1 dépendent du niveau de vos filleuls
+          (LB.S2, LB.P2, IDR, FRT) et du paiement des tranches ; elles ne sont pas vérifiées automatiquement.
         </p>
       </section>
     </>

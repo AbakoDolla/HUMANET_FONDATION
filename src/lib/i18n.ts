@@ -23,6 +23,12 @@ const manualOverrides: Record<string, string> = {
   'Retour au site public': 'Back to the public site',
   'Espace réservé. Aucun lien public ne mène à cette page.': 'Private area. No public link leads to this page.',
   'CTO — Directeur technique de HUMANET FOUNDATION.': 'CTO — Chief Technology Officer of HUMANET FOUNDATION.',
+  'Niveau SAVE': 'SAVE level',
+  'Votre niveau SAVE et son évolution': 'Your SAVE level and its progression',
+  'Niveau SAVE calculé sur votre arbre réel': 'SAVE level calculated on your real tree',
+  'Niveau SAVE actuel': 'Current SAVE level',
+  'Grade de l’espace membre': 'Member area grade',
+  'Niveaux actifs': 'Active levels',
 }
 
 const dictionary: Record<string, string> = { ...englishTranslations, ...manualOverrides }

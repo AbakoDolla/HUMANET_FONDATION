@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Check,
   Copy,
@@ -11,8 +11,11 @@ import {
 } from 'lucide-react'
 
 import { gradeLabels } from '@/data/badges'
+import type { GenealogySnapshot } from '@/lib/genealogy-schema'
 import type { NetworkLoadable } from '@/lib/member-format'
 import { initials } from '@/lib/member-format'
+import { getGenealogy } from '@/lib/portal-api'
+import { computeSaveRanks } from '@/lib/save-rank'
 
 export function MemberNetwork({ networkState, onRetry }: {
   networkState: NetworkLoadable
@@ -22,6 +25,17 @@ export function MemberNetwork({ networkState, onRetry }: {
   const [selected, setSelected] = useState<number | null>(null)
   const [query, setQuery] = useState('')
   const [generationFilter, setGenerationFilter] = useState<number | 'all'>('all')
+  const [genealogy, setGenealogy] = useState<GenealogySnapshot | null>(null)
+
+  useEffect(() => {
+    let active = true
+    getGenealogy()
+      .then((data) => { if (active) setGenealogy(data) })
+      .catch(() => { /* le niveau SAVE reste masqué si l’arbre est indisponible */ })
+    return () => { active = false }
+  }, [])
+
+  const ranks = useMemo(() => (genealogy ? computeSaveRanks(genealogy) : null), [genealogy])
 
   const allMembers = useMemo(() => {
     if (networkState.kind !== 'ready') return []
@@ -110,7 +124,7 @@ export function MemberNetwork({ networkState, onRetry }: {
           <h1>Mon réseau</h1>
           <p>Visualisez votre arbre sur neuf générations, de +H1G à +H9G, et retrouvez chaque membre.</p>
         </div>
-        <span className="m-grade-pill">Grade · {gradeLabels[network.grade]}</span>
+        <span className="m-grade-pill">Niveau SAVE · {ranks ? ranks.me.code : '—'}</span>
       </header>
 
       <div className="network-stats">
@@ -172,7 +186,7 @@ export function MemberNetwork({ networkState, onRetry }: {
                     </span>
                     <span className="network-member__copy">
                       <strong>{member.firstName} {member.lastName}</strong>
-                      <small>{member.humanetId}</small>
+                      <small>{member.humanetId}{ranks?.byHumanetId.get(member.humanetId) ? ` · ${ranks.byHumanetId.get(member.humanetId)?.code}` : ''}</small>
                     </span>
                   </li>
                 ))}
@@ -202,6 +216,7 @@ export function MemberNetwork({ networkState, onRetry }: {
           </button>
           <dl className="network-referral__meta">
             <div><dt>Code de parrainage</dt><dd>{network.referralCode}</dd></div>
+            <div><dt>Grade de l’espace membre</dt><dd>{gradeLabels[network.grade]}</dd></div>
             <div>
               <dt>Mon parrain</dt>
               <dd>
@@ -212,7 +227,7 @@ export function MemberNetwork({ networkState, onRetry }: {
             </div>
           </dl>
           <p className="network-note">
-            Le réseau compte les inscriptions sur neuf générations. Aucune commission ni paiement n’est calculé automatiquement.
+            Le réseau compte les inscriptions sur neuf générations. Niveau SAVE : SAVER à l’inscription, LBB.A avec 1 filleul direct, LBS.A quand un filleul direct parraine à son tour, LBG.A quand la chaîne atteint 3 filleuls directs. Aucune commission ni paiement n’est calculé automatiquement.
           </p>
         </section>
       </div>
@@ -269,7 +284,7 @@ export function MemberNetwork({ networkState, onRetry }: {
           <div className="network-table-wrap">
             <table className="network-table">
               <thead>
-                <tr><th scope="col">Membre</th><th scope="col">Matricule</th><th scope="col">Génération</th></tr>
+                <tr><th scope="col">Membre</th><th scope="col">Matricule</th><th scope="col">Génération</th><th scope="col">Niveau SAVE</th></tr>
               </thead>
               <tbody>
                 {filteredMembers.map((member) => (
@@ -282,6 +297,7 @@ export function MemberNetwork({ networkState, onRetry }: {
                     </td>
                     <td><code>{member.humanetId}</code></td>
                     <td><span className="m-tag">+H{member.generation}G</span></td>
+                    <td><span className="m-tag">{ranks?.byHumanetId.get(member.humanetId)?.code ?? '—'}</span></td>
                   </tr>
                 ))}
               </tbody>
