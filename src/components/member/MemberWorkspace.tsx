@@ -94,7 +94,7 @@ function ProjectTasks({ project, busy, run }: { project: Project; busy: boolean;
 export function FormationsView({ workspace, member }: { workspace: WorkspaceLoadable; member: Member }) {
   const ws = workspace.kind === 'ready' ? workspace.data : null
   const learningPortals = [
-    { portal: 'save', name: 'SAVE', fullName: 'Secret Analytical Vision of Environment' },
+    { portal: 'save', name: 'SAVE', fullName: 'Secret Analytical Vision of Environnement' },
     { portal: 'sci-di', name: 'SCI-DI', fullName: 'Science dimensionnelle' },
   ] as const
 

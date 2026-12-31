@@ -48,13 +48,59 @@ const tranches = [
 ]
 
 const hierarchyLevels = [
-  { n: 1, name: 'Ambassadeurs', ranks: ['LBB.A — Bronze', 'LBS.A — Silver', 'LBG.A — Gold'] },
-  { n: 2, name: 'Assistants et secrétaires', ranks: ['LB.A1 — Assistant', 'LB.A2 — Assistant adjoint', 'LB.S1 — Secrétaire', 'LB.S2 — Secrétaire adjoint'] },
-  { n: 3, name: 'Directeurs et principaux', ranks: ['LB.D1 — Directeur', 'LB.D2 — Directeur adjoint', 'LB.P1 — Principal', 'LB.P2 — Principal adjoint'] },
-  { n: 4, name: 'Spécialisés', ranks: ['COPRO-HI', 'AW+', 'SCI-DI', 'IDR'] },
-  { n: 5, name: 'Fraternité', ranks: ['FRT 1', 'FRT 2', 'FRT 3', 'FRT 4'] },
-  { n: 6, name: 'Trading ultime', ranks: ['H-TRADE'] },
+  {
+    n: 1,
+    name: 'Ambassadeurs LIFEBANK',
+    ranks: [
+      'SAVER — Le Nouveau',
+      'LBB.A — LifeBank Bronze Ambassador',
+      'LBS.A — LifeBank Silver Ambassador',
+      'LBG.A — LifeBank Gold Ambassador',
+    ],
+  },
+  {
+    n: 2,
+    name: 'Administration LIFEBANK',
+    ranks: [
+      'LB.A1 — LifeBank Assistant',
+      'LB.A2 — LifeBank Assistant Adjoint',
+      'LB.S1 — LifeBank Secrétaire',
+      'LB.S2 — LifeBank Secrétaire Adjoint',
+    ],
+  },
+  {
+    n: 3,
+    name: 'Direction LIFEBANK',
+    ranks: [
+      'LB.D1 — LifeBank Directeur',
+      'LB.D2 — LifeBank Directeur Adjoint',
+      'LB.P1 — LifeBank Principal',
+      'LB.P2 — LifeBank Principal Adjoint',
+    ],
+  },
+  {
+    n: 4,
+    name: 'Division CDHF',
+    ranks: [
+      'COPRO-HI — Consciousness Programming',
+      'AW+ — Architecture World+',
+      'SCI-DI — Science Dimensionnelle',
+      'IDR — Institut de Développement Révolutionnaire',
+    ],
+  },
+  {
+    n: 5,
+    name: 'Fraternité',
+    ranks: ['FRT 1 — Fraternité 1', 'FRT 2 — Fraternité 2', 'FRT 3 — Fraternité 3', 'FRT 4 — Fraternité 4'],
+  },
+  {
+    n: 6,
+    name: 'HUMANET TRADE',
+    ranks: ['H-TRADE — Humanet Trade'],
+  },
 ]
+
+const generationScale = 'H1G · H2G = 10 H1G · H3G = 10 H2G · H4G = 10 H3G · H5G = 10 H4G · H6G = 10 H5G · H7G = 10 H6G · H8G = 10 H7G · H9G = 10 H8G'
 
 export function ProgressionView({
   member,
@@ -224,6 +270,9 @@ export function ProgressionView({
                   </li>
                 ))}
               </ol>
+              <p className="m-note">
+                Échelle générationnelle du réseau : {generationScale}.
+              </p>
             </details>
           </section>
 

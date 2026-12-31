@@ -19,7 +19,7 @@ export const entities: Entity[] = [
   {
     slug: 'save',
     name: 'SAVE',
-    fullName: 'Secret Analytical Vision of Environment',
+    fullName: 'Secret Analytical Vision of Environnement',
     description: 'Formation théorique et vision entrepreneuriale.',
     position: 'Première étape du CFHF',
     overview:
@@ -80,7 +80,7 @@ export const entities: Entity[] = [
   {
     slug: 'aw-plus',
     name: 'AW+',
-    fullName: 'Architecture World Plus',
+    fullName: 'Architecture World+',
     description: 'Conception architecturale et visuelle des projets.',
     position: 'Entité de conception du CDHF',
     overview:

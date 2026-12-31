@@ -515,7 +515,7 @@ function SciDiDashboard({
       />
       <section className="portal-hero portal-hero--scidi">
         <div>
-          <span className="portal-eyebrow">Sciences Dimensionnelles</span>
+          <span className="portal-eyebrow">Science Dimensionnelle</span>
           <h2>Laboratoire numérique</h2>
           <p>Cours, publications, base documentaire et validation scientifique.</p>
         </div>
@@ -775,7 +775,7 @@ function HTradeDashboard({
       <PortalPageHead
         portal={portal}
         label="Dashboard"
-        title="H-TRADE · Stock & Equity Branch"
+        title="H-TRADE · Humanet Trade"
         description="Espace de formation aux marchés financiers. Graphiques et cours réels via TradingView ; aucune opération réelle n’est activée."
       />
       <section className="portal-hero portal-hero--htrade">

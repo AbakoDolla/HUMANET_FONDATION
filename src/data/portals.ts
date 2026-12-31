@@ -141,7 +141,7 @@ export const portals: PortalConfig[] = [
   {
     slug: 'sci-di',
     name: 'SCI-DI',
-    fullName: 'Sciences Dimensionnelles',
+    fullName: 'Science Dimensionnelle',
     tagline: 'Laboratoire, recherche et documentation',
     mission: 'Recherche scientifique, physique appliquée, innovation technologique, publications et simulation.',
     theme: 'sci-di',
@@ -208,7 +208,7 @@ export const portals: PortalConfig[] = [
   {
     slug: 'h-trade',
     name: 'H-TRADE',
-    fullName: 'Stock & Equity Branch',
+    fullName: 'Humanet Trade',
     tagline: 'You Just Have to Believe',
     mission: 'Formation et activités liées aux marchés financiers et au trading d’indices synthétiques, selon les services réellement autorisés.',
     theme: 'h-trade',
@@ -235,7 +235,7 @@ export const portals: PortalConfig[] = [
   {
     slug: 'save',
     name: 'SAVE',
-    fullName: 'Secret Analytical Vision of the Environment',
+    fullName: 'Secret Analytical Vision of Environnement',
     tagline: 'Formation continue et encadrement par des experts',
     mission: 'Portail transversal de formation continue : trading, art oratoire, intelligence artificielle, gestion d’entreprise et développement personnel.',
     theme: 'save',
