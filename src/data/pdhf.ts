@@ -257,6 +257,7 @@ export type PdhfWorkRole = {
   code: string
   group: string
   title: string
+  summary?: string
   missions: string[]
   transmission: string[]
 }
@@ -266,6 +267,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'SAVER',
     group: 'SAVE',
     title: 'Nouveau (SAVER)',
+    summary: 'Nouveau membre inscrit.',
     missions: ['Nouveau participant inscrit dans le réseau.'],
     transmission: [],
   },
@@ -273,6 +275,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LBB.A',
     group: 'SAVE',
     title: 'LifeBank Bronze Ambassador',
+    summary: 'Parrainage direct niveau 1.',
     missions: ['Celui qui a déjà parrainé au moins 1 personne directement.'],
     transmission: [],
   },
@@ -280,6 +283,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LBS.A',
     group: 'SAVE',
     title: 'LifeBank Silver Ambassador',
+    summary: 'Parrainage chaîne niveau 2.',
     missions: ['Celui qui a déjà parrainé au moins 1 personne directement qui a également parrainé 1 personne directement.'],
     transmission: [],
   },
@@ -287,6 +291,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LBG.A',
     group: 'SAVE',
     title: 'LifeBank Gold Ambassador',
+    summary: 'Parrainage chaîne niveau 3.',
     missions: ['Celui qui a déjà parrainé au moins 1 personne directement qui a parrainé 1 personne directement qui a également parrainé 1 personne directement.'],
     transmission: [],
   },
@@ -294,6 +299,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.A1',
     group: 'LIFEBANK',
     title: 'LifeBank Assistant',
+    summary: 'Assiste démarches et formations.',
     missions: ['Assister les personnes lors des démarches au sein du PDHF (formation, achats en Chine, etc.).'],
     transmission: [
       'Transmettre les informations de la chaîne de parrainage au LB.A2.',
@@ -304,6 +310,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.A2',
     group: 'LIFEBANK',
     title: 'LifeBank Assistant Adjoint',
+    summary: 'Transfère tickets MindCoin (2 %, 3 %, 5 %).',
     missions: ['Transférer aux LBB.A, LBS.A et LBG.A les tickets MindCoin des pourcentages du débit de la clé de financement associé (LBB.A = 2 %, LBS.A = 3 %, LBG.A = 5 %).'],
     transmission: [],
   },
@@ -311,6 +318,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.S1',
     group: 'LIFEBANK',
     title: 'LifeBank Secrétaire',
+    summary: 'Comptabilité quotidienne des entrées.',
     missions: ['Faire la comptabilité des entrées durant la journée.'],
     transmission: [
       'Transmettre les informations de la chaîne de parrainage au LB.S2.',
@@ -321,6 +329,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.S2',
     group: 'LIFEBANK',
     title: 'LifeBank Secrétaire Adjoint',
+    summary: 'Transfère reçus journaliers FRT 1.',
     missions: ['Transférer aux LBB.A, LBS.A et LBG.A les reçus de décaissement contenant les informations du comptable FRT 1 journalier.'],
     transmission: [],
   },
@@ -328,6 +337,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.D1',
     group: 'LIFEBANK',
     title: 'LifeBank Directeur',
+    summary: 'Comptabilité hebdomadaire des entrées.',
     missions: ['Faire la comptabilité des entrées durant la semaine.'],
     transmission: [
       'Transmettre les informations de la chaîne de parrainage de la LifeBank au LB.D2.',
@@ -339,6 +349,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.D2',
     group: 'LIFEBANK',
     title: 'LifeBank Directeur Adjoint',
+    summary: 'Tickets MindCoin LifeBank et CDHF.',
     missions: [
       'Transférer aux LB.A1, LB.A2, LB.S1, LB.S2, LB.D1, LB.D2, LB.P1, LB.P2 les tickets MindCoin (LB.A1 = LB.A2 = LB.S1 = LB.S2 = 2 % × N ; LB.D1 = LB.D2 = LB.P1 = LB.P2 = 3 % × N).',
       'Transférer aux COPRO-HI, AW+, SCI-DI et IDR les tickets MindCoin (2 % × N chacun).',
@@ -349,6 +360,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.P1',
     group: 'LIFEBANK',
     title: 'LifeBank Principal',
+    summary: 'Liaison comptabilité vers COPRO-HI.',
     missions: [
       'Transférer les informations de la comptabilité des inscriptions de la semaine au COPRO-HI.',
       'Transférer les informations de la chaîne de parrainage du CDHF au LB.D1.',
@@ -360,6 +372,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'LB.P2',
     group: 'LIFEBANK',
     title: 'LifeBank Principal Adjoint',
+    summary: 'Reçus FRT 2 et FRT 3.',
     missions: [
       'Transférer aux LB.A1 à LB.P2 les reçus de décaissement contenant les informations du comptable FRT 2 de la semaine.',
       'Transférer aux COPRO-HI, AW+, SCI-DI et IDR les reçus de décaissement contenant les informations du comptable FRT 3 mensuel.',
@@ -370,6 +383,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'COPRO-HI',
     group: 'CDHF',
     title: 'Consciousness Programming',
+    summary: 'Formations économie et entrepreneuriat.',
     missions: [
       'Transmettre et dispenser les formations (économie, développement personnel, entrepreneuriat, etc.) aux membres de la SAVE (SAVER, LBB.A, LBS.A, LBG.A).',
       'Planifier les séances de formation des membres de la SAVE et les motiver.',
@@ -382,6 +396,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'AW+',
     group: 'CDHF',
     title: 'Architecture World +',
+    summary: 'Architecture visuelle via IA.',
     missions: [
       'Développer le visuel architectural des projets grâce à l’IA.',
       'Former et assister les COPRO-HI sur la conception architecturale des projets grâce à l’IA.',
@@ -392,6 +407,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'SCI-DI',
     group: 'CDHF',
     title: 'Science Dimensionnelle',
+    summary: 'Développement mental et visualisation.',
     missions: [
       'Développer le mental pour mieux implémenter les projets par des séances de méditation, de visualisation, etc.',
       'Former et assister les COPRO-HI et AW+ sur le développement du mental.',
@@ -402,6 +418,7 @@ export const pdhfWorkRoles: PdhfWorkRole[] = [
     code: 'IDR',
     group: 'CDHF',
     title: 'Institut de Développement Révolutionnaire',
+    summary: 'Business plan et publication.',
     missions: [
       'Former et assister les COPRO-HI, AW+ et SCI-DI sur le récapitulatif du développement d’un projet et le business plan.',
       'Publication des projets en phase opérationnelle.',
@@ -454,3 +471,97 @@ export const pdhfProgressionConditions = [
 ] as const
 
 export const pdhfWorkPathSource = 'Chemin de Travail au sein du PDHF — Organisation, rôles et chaîne de transmission'
+
+export const pdhfPresentationSource = 'Chemin de Travail au sein du PDHF — Architecture opérationnelle, flux MindCoin et organigrammes de gouvernance'
+
+export const pdhfArchitecture = [
+  { n: 1, title: 'La SAVE', text: 'Base des ambassadeurs.' },
+  { n: 2, title: 'LifeBank', text: 'Gestion et comptabilité.' },
+  { n: 3, title: 'Pôles CDHF', text: 'Formation et stratégie IA.' },
+  { n: 4, title: 'FRT & H-TRADE', text: 'Paiements périodiques.' },
+] as const
+
+export const pdhfSaveTiers = [
+  { code: 'SAVER', name: 'Le Nouveau', text: 'Nouveau membre inscrit.' },
+  { code: 'LBB.A', name: 'Bronze', text: 'Parrainage direct niveau 1.' },
+  { code: 'LBS.A', name: 'Silver', text: 'Parrainage chaîne niveau 2.' },
+  { code: 'LBG.A', name: 'Gold', text: 'Parrainage chaîne niveau 3.' },
+] as const
+
+export const pdhfPaymentCircuit = {
+  stack: [
+    'H-TRADE',
+    'FRT 4',
+    'FRT 3',
+    'FRT 2',
+    'FRT 1',
+    'IDR',
+    'SCI-DI',
+    'AW+',
+    'COPRO-HI',
+    'LB.P',
+    'LB.D',
+    'LB.S',
+    'LB.A',
+    'LBG.A',
+    'LBS.A',
+    'LBB.A',
+    'SAVE',
+  ],
+  payers: [
+    { entity: 'FRT 1', label: 'Finance (Journalier)', beneficiaries: 'LBG.A, LBS.A, LBB.A' },
+    { entity: 'FRT 2', label: 'Finance (Hebdo)', beneficiaries: 'LB.P, LB.D, LB.S, LB.A' },
+    { entity: 'FRT 3', label: 'Finance (Mensuel)', beneficiaries: 'IDR, SCI-DI, AW+, COPRO-HI' },
+  ],
+  cycle: 'Boucle H-TRADE → FRT 4. La base SAVE remonte vers H-TRADE. H-TRADE alimente FRT 4 à FRT 1.',
+} as const
+
+export const pdhfTransmissionChain = [
+  'H-TRADE',
+  'FRT 4',
+  'FRT 3',
+  'FRT 2',
+  'FRT 1',
+  'IDR',
+  'SCI-DI',
+  'AW+',
+  'COPRO-HI',
+  'LB.P1',
+  'LB.D1',
+  'LB.S1',
+  'LB.A1',
+  'SAVE',
+] as const
+
+export const pdhfTransmissionRelays = [
+  {
+    role: 'LB.S2 / LB.A2',
+    items: ['→ LBB.A (2 %)', '→ LBS.A (3 %)', '→ LBG.A (5 %)'],
+  },
+  {
+    role: 'LB.P2 / LB.D2',
+    items: ['→ LB.P2 → LB.S2', '→ LB.P1 → LB.S1', '→ LB.D2 → LB.A2', '→ LB.D1 → LB.A1'],
+  },
+] as const
+
+export const pdhfMindcoinRates = [
+  { label: 'Ambassadeurs (LBG.A)', rate: '5 %', width: 100 },
+  { label: 'Ambassadeurs (LBS.A)', rate: '3 %', width: 60 },
+  { label: 'LB.D1/D2 & LB.P1/P2', rate: '3 % (× N)', width: 60 },
+  { label: 'LBB.A, LB.A & LB.S', rate: '2 % (× N)', width: 40 },
+  { label: 'Pôles CDHF (4 pôles)', rate: '2 % × N', width: 40 },
+] as const
+
+export const pdhfPaymentCalendar = [
+  { entity: 'FRT 1', beneficiaries: 'LBB.A, LBS.A, LBG.A', frequency: 'Chaque jour / semaine' },
+  { entity: 'FRT 2', beneficiaries: 'Équipe LifeBank (8 rôles)', frequency: 'Chaque semaine / mois' },
+  { entity: 'FRT 3', beneficiaries: 'COPRO-HI, AW+, SCI-DI, IDR', frequency: 'Chaque mois / trimestre' },
+  { entity: 'FRT 4', beneficiaries: 'Comptes FRT 3', frequency: 'Chaque trimestre / an' },
+  { entity: 'H-TRADE', beneficiaries: 'Comptes FRT 4', frequency: 'Chaque an / an' },
+] as const
+
+export const pdhfGovernance = [
+  'Séparation claire entre comptabilité et décaissement.',
+  'Remontée structurée des données via LifeBank.',
+  'Boucle financière continue vers H-TRADE.',
+] as const

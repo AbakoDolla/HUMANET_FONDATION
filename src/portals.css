@@ -486,6 +486,41 @@
 .pdhf-lexicon > div { display: flex; gap: 8px; padding: 9px 12px; border: 1px solid var(--p-line); border-radius: 10px; background: #fbfcfe; font-size: 0.76rem; line-height: 1.45; }
 .pdhf-lexicon dt { flex: 0 0 auto; color: var(--p-accent); font-weight: 800; }
 .pdhf-lexicon dd { color: var(--m-muted); }
+.pdhf-role__summary { color: var(--m-text); font-size: 0.76rem; font-weight: 700; line-height: 1.45; }
+.pdhf-arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.pdhf-arch-grid--four { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.pdhf-arch-card { display: grid; gap: 5px; padding: 13px 14px; border: 1px solid var(--p-line); border-radius: 12px; background: #fbfcfe; align-content: start; }
+.pdhf-arch-card__n { color: var(--p-accent); font-size: 0.72rem; font-weight: 800; }
+.pdhf-arch-card strong { color: var(--m-text); font-size: 0.82rem; font-weight: 800; line-height: 1.3; }
+.pdhf-arch-card p { color: var(--m-muted); font-size: 0.74rem; line-height: 1.45; }
+.pdhf-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 10px; }
+@media (min-width: 760px) { .pdhf-split { grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); align-items: start; } }
+.pdhf-split__side { display: grid; gap: 10px; align-content: start; }
+.pdhf-stack { display: grid; gap: 4px; }
+.pdhf-stack li { display: flex; align-items: center; justify-content: center; padding: 7px 10px; border: 1px solid var(--p-line); border-radius: 9px; background: white; color: var(--m-text); font-size: 0.72rem; font-weight: 800; text-align: center; }
+.pdhf-stack--compact { margin-top: 10px; }
+.pdhf-stack--compact li { padding: 5px 9px; font-size: 0.68rem; }
+.pdhf-stack li.is-top { border-color: transparent; background: #0f1b33; color: white; }
+.pdhf-stack li.is-frt { border-color: transparent; background: #1d3f8f; color: white; }
+.pdhf-stack li.is-frt-hot { border-color: transparent; background: var(--p-accent); color: white; }
+.pdhf-stack li.is-cdhf { border-color: transparent; background: #e8eefb; color: #1d3f8f; }
+.pdhf-stack li.is-lifebank { border-color: #f0d9b5; background: #fff6e8; color: #8a5300; }
+.pdhf-stack li.is-amb { border-color: #e2e8f0; background: white; color: #1e293b; }
+.pdhf-stack li.is-save { border-color: transparent; background: #10233f; color: #ffd08a; }
+.pdhf-relay { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--p-line); border-radius: 12px; background: #fbfcfe; align-content: start; }
+.pdhf-relay strong { color: var(--m-text); font-size: 0.78rem; font-weight: 800; }
+.pdhf-relay p { color: var(--m-muted); font-size: 0.75rem; line-height: 1.5; }
+.pdhf-relays { margin-top: 10px; }
+.pdhf-rates { display: grid; gap: 10px; }
+.pdhf-rate { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto; align-items: center; gap: 10px; }
+.pdhf-rate__label { color: var(--m-text); font-size: 0.74rem; font-weight: 700; line-height: 1.35; }
+.pdhf-rate__track { height: 12px; border-radius: 999px; background: #eef3fa; overflow: hidden; }
+.pdhf-rate__track span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1d3f8f, var(--p-accent)); }
+.pdhf-rate strong { color: var(--p-accent); font-size: 0.74rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .pdhf-rate { grid-template-columns: minmax(0, 1fr) auto; } .pdhf-rate__track { grid-column: 1 / -1; grid-row: 2; } }
+.pdhf-gov { display: grid; gap: 10px; }
+.pdhf-gov li { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border: 1px solid var(--p-line); border-radius: 12px; background: #fbfcfe; color: var(--m-text); font-size: 0.8rem; line-height: 1.5; }
+.pdhf-gov li span { color: var(--p-accent); font-size: 0.74rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 
 /* ---------- Graphiques H-TRADE ---------- */
 .ht-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(24px, 1fr); gap: 8px; align-items: end; padding: 10px 4px 0; border-bottom: 1px solid var(--p-line); }

@@ -1,9 +1,25 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Award, CheckCircle2, Circle, Coins, GitFork, Network, Route, ScrollText, Users } from 'lucide-react'
+import { Award, CheckCircle2, Circle, Coins, GitFork, Layers, Network, Route, ScrollText, Users } from 'lucide-react'
 
 import { PortalNotice, PortalPageHead, PortalStat } from '@/components/portals/PortalKit'
 import { gradeLabels } from '@/data/badges'
-import { pdhfLexicon, pdhfLevels, pdhfProgressionConditions, pdhfReference, pdhfWorkPathSource, pdhfWorkRoles } from '@/data/pdhf'
+import {
+  pdhfArchitecture,
+  pdhfGovernance,
+  pdhfLexicon,
+  pdhfLevels,
+  pdhfMindcoinRates,
+  pdhfPaymentCalendar,
+  pdhfPaymentCircuit,
+  pdhfPresentationSource,
+  pdhfProgressionConditions,
+  pdhfReference,
+  pdhfSaveTiers,
+  pdhfTransmissionChain,
+  pdhfTransmissionRelays,
+  pdhfWorkPathSource,
+  pdhfWorkRoles,
+} from '@/data/pdhf'
 import type { PortalConfig } from '@/data/portals'
 import type { Loadable } from '@/lib/member-format'
 import type { GenealogySnapshot } from '@/lib/genealogy-schema'
@@ -207,7 +223,45 @@ function WorkPath() {
       <section className="portal-panel">
         <div className="portal-panel__head">
           <div>
-            <span className="portal-eyebrow">Chaîne de transmission</span>
+            <span className="portal-eyebrow">Vue d’ensemble</span>
+            <h2>Architecture du programme</h2>
+          </div>
+          <Layers size={18} aria-hidden="true" />
+        </div>
+        <div className="pdhf-arch-grid">
+          {pdhfArchitecture.map((item) => (
+            <article className="pdhf-arch-card" key={item.n}>
+              <span className="pdhf-arch-card__n">{item.n}.</span>
+              <strong>{item.title}</strong>
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="portal-panel">
+        <div className="portal-panel__head">
+          <div>
+            <span className="portal-eyebrow">La SAVE</span>
+            <h2>Paliers ambassadeurs</h2>
+          </div>
+          <Award size={18} aria-hidden="true" />
+        </div>
+        <div className="pdhf-arch-grid pdhf-arch-grid--four">
+          {pdhfSaveTiers.map((tier) => (
+            <article className="pdhf-arch-card" key={tier.code}>
+              <span className="portal-tag">{tier.code}</span>
+              <strong>{tier.name}</strong>
+              <p>{tier.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="portal-panel">
+        <div className="portal-panel__head">
+          <div>
+            <span className="portal-eyebrow">Conditions de passage</span>
             <h2>Conditions de progression</h2>
           </div>
           <Route size={18} aria-hidden="true" />
@@ -221,6 +275,80 @@ function WorkPath() {
           ))}
         </ul>
       </section>
+
+      <section className="portal-panel">
+        <div className="portal-panel__head">
+          <div>
+            <span className="portal-eyebrow">Organigramme 1</span>
+            <h2>Circuit des paiements</h2>
+          </div>
+          <Coins size={18} aria-hidden="true" />
+        </div>
+        <p className="portal-muted">Ordre de la base SAVE au sommet H-TRADE. Les flèches indiquent qui finance qui.</p>
+        <div className="pdhf-split">
+          <ol className="pdhf-stack" aria-label="Circuit des paiements, du sommet à la base">
+            {pdhfPaymentCircuit.stack.map((item) => (
+              <li key={item} className={stackTone(item)}>{item}</li>
+            ))}
+          </ol>
+          <div className="pdhf-split__side">
+            {pdhfPaymentCircuit.payers.map((payer) => (
+              <article className="pdhf-relay" key={payer.entity}>
+                <strong>{payer.entity} · {payer.label}</strong>
+                <p>{payer.beneficiaries}</p>
+              </article>
+            ))}
+            <p className="portal-hint">{pdhfPaymentCircuit.cycle}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="portal-panel">
+        <div className="portal-panel__head">
+          <div>
+            <span className="portal-eyebrow">Flux MindCoin</span>
+            <h2>Taux du débit MindCoin</h2>
+          </div>
+          <Coins size={18} aria-hidden="true" />
+        </div>
+        <div className="pdhf-rates">
+          {pdhfMindcoinRates.map((row) => (
+            <div className="pdhf-rate" key={row.label}>
+              <span className="pdhf-rate__label">{row.label}</span>
+              <span className="pdhf-rate__track" aria-hidden="true"><span style={{ width: `${row.width}%` }} /></span>
+              <strong>{row.rate}</strong>
+            </div>
+          ))}
+        </div>
+        <p className="portal-hint">N = nombre total d’inscrits par réseau.</p>
+      </section>
+
+      <section className="portal-panel">
+        <div className="portal-panel__head">
+          <div>
+            <span className="portal-eyebrow">Organigramme 2</span>
+            <h2>Chaîne de transmission</h2>
+          </div>
+          <Network size={18} aria-hidden="true" />
+        </div>
+        <p className="portal-muted">Du sommet H-TRADE jusqu’à la SAVE, puis remontée des informations.</p>
+        <ol className="pdhf-stack pdhf-stack--compact" aria-label="Chaîne de transmission, du sommet à la base">
+          {pdhfTransmissionChain.map((item) => (
+            <li key={item} className={stackTone(item)}>{item}</li>
+          ))}
+        </ol>
+        <div className="pdhf-arch-grid pdhf-relays">
+          {pdhfTransmissionRelays.map((relay) => (
+            <article className="pdhf-relay" key={relay.role}>
+              <strong>{relay.role}</strong>
+              <ul className="portal-bullets">
+                {relay.items.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
       {groups.map(([group, roles]) => (
         <section className="portal-panel" key={group}>
           <div className="portal-panel__head">
@@ -237,6 +365,7 @@ function WorkPath() {
                   <span className="portal-tag">{role.code}</span>
                   <h3>{role.title}</h3>
                 </header>
+                {role.summary && <p className="pdhf-role__summary">{role.summary}</p>}
                 <ul className="portal-bullets">
                   {role.missions.map((mission) => <li key={mission}>{mission}</li>)}
                 </ul>
@@ -257,7 +386,7 @@ function WorkPath() {
         <div className="portal-panel__head">
           <div>
             <span className="portal-eyebrow">Calendrier des paiements</span>
-            <h2>Responsables et périodes</h2>
+            <h2>Calendrier des paiements FRT</h2>
           </div>
           <Coins size={18} aria-hidden="true" />
         </div>
@@ -265,24 +394,52 @@ function WorkPath() {
           <table className="portal-table">
             <thead>
               <tr>
-                <th>Payeur</th>
+                <th>Entité</th>
                 <th>Bénéficiaires</th>
-                <th>Période</th>
+                <th>Fréquence</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td><strong>FRT 1</strong></td><td>LBB.A, LBS.A, LBG.A</td><td>Chaque jour par semaine</td></tr>
-              <tr><td><strong>FRT 2</strong></td><td>LB.A1, LB.A2, LB.S1, LB.S2, LB.D1, LB.D2, LB.P1, LB.P2</td><td>Chaque semaine par mois</td></tr>
-              <tr><td><strong>FRT 3</strong></td><td>COPRO-HI, AW+, SCI-DI, IDR</td><td>Chaque mois par trimestre</td></tr>
-              <tr><td><strong>FRT 4</strong></td><td>FRT 3</td><td>Chaque trimestre par an</td></tr>
-              <tr><td><strong>H-TRADE</strong></td><td>FRT 4</td><td>Chaque année</td></tr>
+              {pdhfPaymentCalendar.map((row) => (
+                <tr key={row.entity}>
+                  <td><strong>{row.entity}</strong></td>
+                  <td>{row.beneficiaries}</td>
+                  <td>{row.frequency}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        <p className="portal-hint">Source : {pdhfWorkPathSource}.</p>
+        <p className="portal-hint">Source : {pdhfWorkPathSource} et {pdhfPresentationSource}.</p>
+      </section>
+
+      <section className="portal-panel">
+        <div className="portal-panel__head">
+          <div>
+            <span className="portal-eyebrow">Gouvernance</span>
+            <h2>Points clés de gouvernance</h2>
+          </div>
+          <ScrollText size={18} aria-hidden="true" />
+        </div>
+        <ol className="pdhf-gov">
+          {pdhfGovernance.map((item, index) => (
+            <li key={item}><span>0{index + 1}</span>{item}</li>
+          ))}
+        </ol>
       </section>
     </>
   )
+}
+
+function stackTone(item: string) {
+  if (item === 'H-TRADE') return 'is-top'
+  if (item === 'FRT 3') return 'is-frt is-frt-hot'
+  if (item.startsWith('FRT')) return 'is-frt'
+  if (item === 'COPRO-HI' || item === 'AW+' || item === 'SCI-DI' || item === 'IDR') return 'is-cdhf'
+  if (item.startsWith('LB.')) return 'is-lifebank'
+  if (item === 'LBG.A' || item === 'LBS.A' || item === 'LBB.A') return 'is-amb'
+  if (item === 'SAVE') return 'is-save'
+  return ''
 }
 
 export function PdhfPlanPanel({
