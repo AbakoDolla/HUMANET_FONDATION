@@ -23,6 +23,14 @@ const team = [
     project: 'Tension Energy',
     projectId: 'tension-energy',
   },
+  {
+    id: 'evans-abah',
+    name: 'Evans Abah',
+    role: 'CTO — Directeur technique de HUMANET FOUNDATION.',
+    image: '/assets/team/evans-abah.jpg',
+    width: 904,
+    height: 1206,
+  },
 ]
 
 export function Team() {
@@ -50,9 +58,11 @@ export function Team() {
               <div className="team-person__copy">
                 <h3>{person.name}</h3>
                 <p>{person.role}</p>
-                <a className="text-link" href={`#${person.projectId}`}>
-                  Découvrir {person.project} <ArrowRight size={16} aria-hidden="true" />
-                </a>
+                {person.projectId && (
+                  <a className="text-link" href={`#${person.projectId}`}>
+                    Découvrir {person.project} <ArrowRight size={16} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </article>
           ))}

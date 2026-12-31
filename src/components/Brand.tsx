@@ -5,8 +5,8 @@ export function Brand({ inverse = false }: { inverse?: boolean }) {
         <img
           src="/assets/logos/humanet.png"
           alt="Logo officiel de HUMANET"
-          width="119"
-          height="129"
+          width="640"
+          height="479"
         />
       </span>
       <span className="brand__copy">

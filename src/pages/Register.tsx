@@ -87,7 +87,7 @@ function RegisterForm({ configuration }: { configuration: OpenConfiguration }) {
       <div className="portal-success" role="status">
         <MailCheck size={30} aria-hidden="true" />
         <h2>Vérifiez votre messagerie</h2>
-        <p>Si cette adresse peut être utilisée, un message de confirmation vous sera envoyé. Ouvrez son lien dans le même navigateur que celui utilisé pour l’inscription, puis connectez-vous pour déposer votre candidature.</p>
+        <p>Si cette adresse peut être utilisée, un message de confirmation vous sera envoyé. Ouvrez le lien dans l’e-mail pour confirmer votre adresse, puis connectez-vous pour déposer votre candidature.</p>
         <p>Vous possédez déjà un compte ? Vous pouvez essayer de vous connecter.</p>
         <Link className="button button--primary" to="/connexion">
           Se connecter <ArrowRight size={16} aria-hidden="true" />

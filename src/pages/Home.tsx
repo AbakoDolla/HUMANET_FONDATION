@@ -101,7 +101,7 @@ function Hero() {
           <div className="hero__platform" aria-hidden="true" />
           <Globe />
           <div className="hero__identity" aria-hidden="true">
-            <img src="/assets/logos/humanet.png" alt="" width="119" height="129" />
+            <img src="/assets/logos/humanet.png" alt="" width="640" height="479" />
             <span>FOUNDATION</span>
           </div>
           <div className="hero-photo hero-photo--education" aria-hidden="true">

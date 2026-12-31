@@ -1,14 +1,25 @@
-import { LocaleSwitcher } from '@weglot/translate-react/react'
-import { apiLocales, sourceLocale } from '@weglot/translate-react/virtual/config'
+import { useLocale, setLocale } from '@/lib/i18n'
 
-export function LanguageSwitcher() {
-  const targetLocales = Object.keys(apiLocales)
-  if (targetLocales.length === 0) return null
-
-  const locales = [sourceLocale, ...targetLocales].map((code) => ({
-    code,
-    label: new Intl.DisplayNames([code], { type: 'language' }).of(code) || code,
-  }))
-
-  return <LocaleSwitcher locales={locales} />
+export function LanguageSwitcher({ className = '' }: { className?: string }) {
+  const locale = useLocale()
+  return (
+    <div className={`lang-switch ${className}`.trim()} role="group" aria-label="Langue / Language">
+      <button
+        type="button"
+        className={locale === 'fr' ? 'is-active' : ''}
+        aria-pressed={locale === 'fr'}
+        onClick={() => setLocale('fr')}
+      >
+        FR
+      </button>
+      <button
+        type="button"
+        className={locale === 'en' ? 'is-active' : ''}
+        aria-pressed={locale === 'en'}
+        onClick={() => setLocale('en')}
+      >
+        EN
+      </button>
+    </div>
+  )
 }

@@ -4,6 +4,7 @@ import {
   createRoute,
   createRouter,
   Link,
+  Navigate,
   Outlet,
   RouterProvider,
   useRouterState,
@@ -13,8 +14,11 @@ import { ArrowRight } from 'lucide-react'
 import { AvailabilityProvider } from '@/components/Availability'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
+import { MemberShell } from '@/components/MemberShell'
 import { PortalProvider } from '@/components/PortalProvider'
+import { SessionProvider, useSession } from '@/components/SessionProvider'
 import { entities } from '@/data/entities'
+import { AdminPage } from '@/pages/Admin'
 import { EcosystemPage } from '@/pages/Ecosystem'
 import { EntityPage } from '@/pages/Entity'
 import { Home } from '@/pages/Home'
@@ -46,6 +50,9 @@ function Layout() {
     } else if (routePath === '/connexion') {
       title = 'Connexion — HUMANET FOUNDATION'
       description = 'Connectez-vous à votre espace personnel HUMANET.'
+    } else if (routePath === '/humanet-control') {
+      title = 'HUMANET CONTROL — Administration privée'
+      description = 'Espace d’administration privé de HUMANET FOUNDATION.'
     } else if (routePath === '/espace-membre') {
       title = 'Espace membre — HUMANET FOUNDATION'
       description = 'Consultez votre profil et votre candidature au programme PDHF.'
@@ -74,12 +81,56 @@ function Layout() {
   return (
     <PortalProvider>
       <AvailabilityProvider>
-        <a className="skip-link" href="#main-content">Aller au contenu</a>
-        <Header />
-        <main id="main-content" tabIndex={-1}><Outlet /></main>
-        <Footer />
+        <SessionProvider>
+          <a className="skip-link" href="#main-content">Aller au contenu</a>
+          <AppFrame pathname={pathname} />
+        </SessionProvider>
       </AvailabilityProvider>
     </PortalProvider>
+  )
+}
+
+function AppFrame({ pathname }: { pathname: string }) {
+  const { status } = useSession()
+  const routePath = pathname.replace(/\/+$/, '') || '/'
+  const isAdminArea = routePath === '/humanet-control'
+  const isMemberArea = routePath === '/espace-membre'
+  const search = window.location.search
+  const allowedWhileSignedIn = isMemberArea
+    || routePath === '/conditions-utilisation'
+    || routePath === '/politique-confidentialite'
+    || (routePath === '/connexion' && new URLSearchParams(search).get('recuperation') === 'ok')
+
+  if (isAdminArea) {
+    return <Outlet />
+  }
+
+  if (isMemberArea) {
+    if (status === 'loading') {
+      return (
+        <div className="member-app member-app--loading">
+          <p role="status">Chargement de votre espace personnel…</p>
+        </div>
+      )
+    }
+    if (status === 'signed-out') return <Navigate to="/connexion" replace />
+    return (
+      <MemberShell>
+        <Outlet />
+      </MemberShell>
+    )
+  }
+
+  if (status === 'signed-in' && !allowedWhileSignedIn) {
+    return <Navigate to="/espace-membre" replace />
+  }
+
+  return (
+    <>
+      <Header />
+      <main id="main-content" tabIndex={-1}><Outlet /></main>
+      <Footer />
+    </>
   )
 }
 
@@ -134,6 +185,11 @@ const memberRoute = createRoute({
   path: '/espace-membre',
   component: MemberPage,
 })
+const adminRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/humanet-control',
+  component: AdminPage,
+})
 const termsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/conditions-utilisation',
@@ -146,7 +202,7 @@ const privacyRoute = createRoute({
 })
 
 const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, entityRoute, programRoute, ecosystemRoute, registerRoute, signInRoute, memberRoute, termsRoute, privacyRoute]),
+  routeTree: rootRoute.addChildren([homeRoute, entityRoute, programRoute, ecosystemRoute, registerRoute, signInRoute, memberRoute, adminRoute, termsRoute, privacyRoute]),
 })
 
 declare module '@tanstack/react-router' {

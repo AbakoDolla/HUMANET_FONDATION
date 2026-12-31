@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 
 import { PortalField } from '@/components/PortalField'
 import { PortalFrame } from '@/components/PortalFrame'
+import { useSession } from '@/components/SessionProvider'
 import { emailOnlySchema, resetPasswordSchema, signInSchema } from '@/lib/member-schema'
 import {
   PortalError,
@@ -17,9 +18,11 @@ type Mode = 'signin' | 'forgot' | 'resend' | 'reset'
 
 function SignInForm() {
   const navigate = useNavigate()
+  const { markSignedIn } = useSession()
   const parameters = new URLSearchParams(window.location.search)
   const confirmation = parameters.get('confirmation')
-  const [mode, setMode] = useState<Mode>(parameters.get('recuperation') === 'ok' ? 'reset' : 'signin')
+  const recovery = parameters.get('recuperation')
+  const [mode, setMode] = useState<Mode>(recovery === 'ok' ? 'reset' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -50,6 +53,7 @@ function SignInForm() {
     try {
       await signIn(parsed.data.email, parsed.data.password)
       setPassword('')
+      markSignedIn()
       await navigate({ to: '/espace-membre' })
     } catch (failure) {
       setError(failure instanceof PortalError ? failure.message : 'La connexion a échoué. Réessayez.')
@@ -71,10 +75,10 @@ function SignInForm() {
     try {
       if (action === 'forgot') {
         await requestPasswordReset(parsed.data.email)
-        setMessage('Si cette adresse correspond à un compte, un message de réinitialisation vous sera envoyé. Ouvrez son lien dans ce navigateur.')
+        setMessage('Si cette adresse correspond à un compte, un message de réinitialisation vous sera envoyé. Ouvrez le lien dans l’e-mail pour choisir un nouveau mot de passe.')
       } else {
         await resendConfirmation(parsed.data.email)
-        setMessage('Si cette adresse correspond à un compte non confirmé, un nouveau message vous sera envoyé. Ouvrez son lien dans ce navigateur.')
+        setMessage('Si cette adresse correspond à un compte non confirmé, un nouveau message vous sera envoyé. Ouvrez le lien dans l’e-mail pour confirmer votre adresse.')
       }
     } catch (failure) {
       setError(failure instanceof PortalError ? failure.message : 'La demande n’a pas pu être envoyée. Réessayez.')
@@ -176,6 +180,11 @@ function SignInForm() {
           {confirmation === 'indisponible'
             ? 'La confirmation est momentanément indisponible. Réessayez plus tard.'
             : 'Le lien n’a pas pu être utilisé. Votre adresse est peut-être déjà confirmée : essayez de vous connecter.'}
+        </div>
+      )}
+      {recovery === 'erreur' && (
+        <div className="portal-alert portal-alert--spaced" role="alert">
+          Le lien de réinitialisation est invalide ou expiré. Utilisez « Mot de passe oublié ? » pour demander un nouveau lien.
         </div>
       )}
       {message && <div className="portal-feedback portal-alert--spaced" role="status">{message}</div>}

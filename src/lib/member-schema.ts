@@ -58,6 +58,17 @@ export const registrationSchema = z.strictObject({
 
 export const emailOnlySchema = z.strictObject({ email })
 
+export const profileUpdateSchema = z.strictObject({
+  firstName: shortText('Le prénom', 1, 80),
+  lastName: shortText('Le nom', 1, 80),
+  birthDate,
+  country: shortText('Le pays', 2, 100),
+  city: shortText('La ville', 1, 100),
+  phone,
+})
+
+export type ProfileUpdate = z.infer<typeof profileUpdateSchema>
+
 export const resetPasswordSchema = z.strictObject({ password })
 
 export const signInSchema = z.strictObject({
@@ -99,6 +110,7 @@ export const memberSchema = z.object({
     country: z.string(),
     city: z.string(),
     phone: z.string(),
+    photoUrl: z.string().nullable().default(null),
   }),
   application: z.object({
     status: z.enum(['soumise', 'en_cours', 'acceptee', 'refusee']),

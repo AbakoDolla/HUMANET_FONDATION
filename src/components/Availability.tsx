@@ -24,7 +24,7 @@ export function AvailabilityProvider({ children }: { children: ReactNode }) {
       >
         <DialogContent className="availability-dialog">
           <div className="dialog-mark" aria-hidden="true">
-            <img src="/assets/logos/humanet.png" alt="" width="119" height="129" />
+            <img src="/assets/logos/humanet.png" alt="" width="640" height="479" />
           </div>
           <DialogHeader>
             <DialogTitle className="availability-title">

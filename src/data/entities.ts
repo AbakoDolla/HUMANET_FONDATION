@@ -169,7 +169,7 @@ export const entities: Entity[] = [
     connection:
       'H · TRADE doit être relié à LIFEBANK et aux activités autorisées des autres entités.',
     group: 'Transversal',
-    logo: '/assets/logos/h-trade.png',
+    logo: '/assets/logos/h-trade.svg',
     accent: 'orange',
     note:
       'Le cahier des charges utilise « H · TRADE » et le logo fourni « H+ TRADE ». Les fonctions de trading et d’investissement nécessitent une validation réglementaire avant activation.',
