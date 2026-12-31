@@ -521,6 +521,12 @@
 .pdhf-gov { display: grid; gap: 10px; }
 .pdhf-gov li { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border: 1px solid var(--p-line); border-radius: 12px; background: #fbfcfe; color: var(--m-text); font-size: 0.8rem; line-height: 1.5; }
 .pdhf-gov li span { color: var(--p-accent); font-size: 0.74rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pdhf-details summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.pdhf-details summary::-webkit-details-marker { display: none; }
+.pdhf-details summary strong { display: block; margin-top: 4px; color: var(--m-text); font-size: 0.92rem; font-weight: 800; }
+.pdhf-details[open] summary { margin-bottom: 14px; }
+.pdhf-details__group + .pdhf-details__group { margin-top: 16px; }
+.pdhf-details__group > strong { display: block; margin-bottom: 8px; color: var(--m-text); font-size: 0.84rem; font-weight: 800; }
 
 /* ---------- Graphiques H-TRADE ---------- */
 .ht-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(24px, 1fr); gap: 8px; align-items: end; padding: 10px 4px 0; border-bottom: 1px solid var(--p-line); }

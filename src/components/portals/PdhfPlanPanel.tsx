@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Award, CheckCircle2, Circle, Coins, GitFork, Layers, Network, Route, ScrollText, Users } from 'lucide-react'
+import { Award, CheckCircle2, Circle, Coins, GitFork, Layers, Network, ScrollText, Users, type LucideIcon } from 'lucide-react'
 
 import { PortalNotice, PortalPageHead, PortalStat } from '@/components/portals/PortalKit'
 import { gradeLabels } from '@/data/badges'
@@ -11,10 +11,9 @@ import {
   pdhfMindcoinRates,
   pdhfPaymentCalendar,
   pdhfPaymentCircuit,
+  pdhfPresentationGroups,
   pdhfPresentationSource,
-  pdhfProgressionConditions,
   pdhfReference,
-  pdhfSaveTiers,
   pdhfTransmissionChain,
   pdhfTransmissionRelays,
   pdhfWorkPathSource,
@@ -218,6 +217,7 @@ function WorkPath() {
     }
     return [...map.entries()]
   }, [])
+  const [saveGroup, lifebankSupport, lifebankDirection, cdhfGroup] = pdhfPresentationGroups
   return (
     <>
       <section className="portal-panel">
@@ -239,42 +239,31 @@ function WorkPath() {
         </div>
       </section>
 
-      <section className="portal-panel">
-        <div className="portal-panel__head">
-          <div>
-            <span className="portal-eyebrow">La SAVE</span>
-            <h2>Paliers ambassadeurs</h2>
-          </div>
-          <Award size={18} aria-hidden="true" />
-        </div>
-        <div className="pdhf-arch-grid pdhf-arch-grid--four">
-          {pdhfSaveTiers.map((tier) => (
-            <article className="pdhf-arch-card" key={tier.code}>
-              <span className="portal-tag">{tier.code}</span>
-              <strong>{tier.name}</strong>
-              <p>{tier.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <PresentationGroup group={saveGroup} icon={Award} />
+      <PresentationGroup group={lifebankSupport} icon={Coins} />
+      <PresentationGroup group={lifebankDirection} icon={Coins} />
 
       <section className="portal-panel">
         <div className="portal-panel__head">
           <div>
-            <span className="portal-eyebrow">Conditions de passage</span>
-            <h2>Conditions de progression</h2>
+            <span className="portal-eyebrow">Flux MindCoin</span>
+            <h2>Taux du débit MindCoin</h2>
           </div>
-          <Route size={18} aria-hidden="true" />
+          <Coins size={18} aria-hidden="true" />
         </div>
-        <ul className="pdhf-conditions">
-          {pdhfProgressionConditions.map((item) => (
-            <li key={`${item.from}-${item.to}`}>
-              <span className="portal-tag">{item.from} → {item.to}</span>
-              <p>{item.condition}</p>
-            </li>
+        <div className="pdhf-rates">
+          {pdhfMindcoinRates.map((row) => (
+            <div className="pdhf-rate" key={row.label}>
+              <span className="pdhf-rate__label">{row.label}</span>
+              <span className="pdhf-rate__track" aria-hidden="true"><span style={{ width: `${row.width}%` }} /></span>
+              <strong>{row.rate}</strong>
+            </div>
           ))}
-        </ul>
+        </div>
+        <p className="portal-hint">N = nombre total d’inscrits par réseau.</p>
       </section>
+
+      <PresentationGroup group={cdhfGroup} icon={Layers} />
 
       <section className="portal-panel">
         <div className="portal-panel__head">
@@ -306,26 +295,6 @@ function WorkPath() {
       <section className="portal-panel">
         <div className="portal-panel__head">
           <div>
-            <span className="portal-eyebrow">Flux MindCoin</span>
-            <h2>Taux du débit MindCoin</h2>
-          </div>
-          <Coins size={18} aria-hidden="true" />
-        </div>
-        <div className="pdhf-rates">
-          {pdhfMindcoinRates.map((row) => (
-            <div className="pdhf-rate" key={row.label}>
-              <span className="pdhf-rate__label">{row.label}</span>
-              <span className="pdhf-rate__track" aria-hidden="true"><span style={{ width: `${row.width}%` }} /></span>
-              <strong>{row.rate}</strong>
-            </div>
-          ))}
-        </div>
-        <p className="portal-hint">N = nombre total d’inscrits par réseau.</p>
-      </section>
-
-      <section className="portal-panel">
-        <div className="portal-panel__head">
-          <div>
             <span className="portal-eyebrow">Organigramme 2</span>
             <h2>Chaîne de transmission</h2>
           </div>
@@ -349,39 +318,6 @@ function WorkPath() {
         </div>
       </section>
 
-      {groups.map(([group, roles]) => (
-        <section className="portal-panel" key={group}>
-          <div className="portal-panel__head">
-            <div>
-              <span className="portal-eyebrow">Rôles et responsabilités</span>
-              <h2>{group}</h2>
-            </div>
-            <Users size={18} aria-hidden="true" />
-          </div>
-          <div className="pdhf-role-grid">
-            {roles.map((role) => (
-              <article className="pdhf-role" key={role.code}>
-                <header>
-                  <span className="portal-tag">{role.code}</span>
-                  <h3>{role.title}</h3>
-                </header>
-                {role.summary && <p className="pdhf-role__summary">{role.summary}</p>}
-                <ul className="portal-bullets">
-                  {role.missions.map((mission) => <li key={mission}>{mission}</li>)}
-                </ul>
-                {role.transmission.length > 0 && (
-                  <>
-                    <strong className="pdhf-role__sub">Chaîne de transmission</strong>
-                    <ul className="portal-bullets">
-                      {role.transmission.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                  </>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
       <section className="portal-panel">
         <div className="portal-panel__head">
           <div>
@@ -427,7 +363,71 @@ function WorkPath() {
           ))}
         </ol>
       </section>
+
+      <section className="portal-panel">
+        <details className="pdhf-details">
+          <summary>
+            <span>
+              <span className="portal-eyebrow">Document détaillé</span>
+              <strong>Rôles et responsabilités — détail du document</strong>
+            </span>
+            <Users size={18} aria-hidden="true" />
+          </summary>
+          {groups.map(([group, roles]) => (
+            <div className="pdhf-details__group" key={group}>
+              <strong>{group}</strong>
+              <div className="pdhf-role-grid">
+                {roles.map((role) => (
+                  <article className="pdhf-role" key={role.code}>
+                    <header>
+                      <span className="portal-tag">{role.code}</span>
+                      <h3>{role.title}</h3>
+                    </header>
+                    {role.summary && <p className="pdhf-role__summary">{role.summary}</p>}
+                    <ul className="portal-bullets">
+                      {role.missions.map((mission) => <li key={mission}>{mission}</li>)}
+                    </ul>
+                    {role.transmission.length > 0 && (
+                      <>
+                        <strong className="pdhf-role__sub">Chaîne de transmission</strong>
+                        <ul className="portal-bullets">
+                          {role.transmission.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
+                      </>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
+        </details>
+      </section>
     </>
+  )
+}
+
+function PresentationGroup({ group, icon: Icon }: {
+  group: (typeof pdhfPresentationGroups)[number]
+  icon: LucideIcon
+}) {
+  return (
+    <section className="portal-panel">
+      <div className="portal-panel__head">
+        <div>
+          <span className="portal-eyebrow">{group.eyebrow}</span>
+          <h2>{group.title}</h2>
+        </div>
+        <Icon size={18} aria-hidden="true" />
+      </div>
+      <div className="pdhf-arch-grid pdhf-arch-grid--four">
+        {group.cards.map((card) => (
+          <article className="pdhf-arch-card" key={card.code}>
+            <strong>{card.label}</strong>
+            <p>{card.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -463,7 +463,7 @@ export function PdhfPlanPanel({
         label={mode === 'work' ? 'Chemin de travail' : 'Plan de rémunération'}
         title={mode === 'work' ? 'Chemin de travail au sein du PDHF' : 'Plans de rémunération PDHF'}
         description={mode === 'work'
-          ? 'Organisation, rôles et chaîne de transmission entre la SAVE, LIFEBANK, le CDHF, la FRT et H-TRADE.'
+          ? 'Architecture du programme, paliers ambassadeurs, LifeBank, pôles CDHF, circuit des paiements, chaîne de transmission et gouvernance.'
           : 'Six niveaux et vingt paliers de rémunération, avec les formules et conditions officielles du PDHF.'}
       />
 

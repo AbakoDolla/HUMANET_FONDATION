@@ -481,11 +481,51 @@ export const pdhfArchitecture = [
   { n: 4, title: 'FRT & H-TRADE', text: 'Paiements périodiques.' },
 ] as const
 
-export const pdhfSaveTiers = [
-  { code: 'SAVER', name: 'Le Nouveau', text: 'Nouveau membre inscrit.' },
-  { code: 'LBB.A', name: 'Bronze', text: 'Parrainage direct niveau 1.' },
-  { code: 'LBS.A', name: 'Silver', text: 'Parrainage chaîne niveau 2.' },
-  { code: 'LBG.A', name: 'Gold', text: 'Parrainage chaîne niveau 3.' },
+export const pdhfPresentationGroups = [
+  {
+    id: 'save',
+    eyebrow: 'La SAVE',
+    title: 'La SAVE : Paliers ambassadeurs',
+    cards: [
+      { code: 'SAVER', label: 'SAVER', text: 'Nouveau membre inscrit.' },
+      { code: 'LBB.A', label: 'LBB.A (Bronze)', text: 'Parrainage direct niveau 1.' },
+      { code: 'LBS.A', label: 'LBS.A (Silver)', text: 'Parrainage chaîne niveau 2.' },
+      { code: 'LBG.A', label: 'LBG.A (Gold)', text: 'Parrainage chaîne niveau 3.' },
+    ],
+  },
+  {
+    id: 'lifebank-assistants',
+    eyebrow: 'LifeBank',
+    title: 'LifeBank : Assistants & Secrétariat',
+    cards: [
+      { code: 'LB.A1', label: 'LB.A1 (Assistant)', text: 'Assiste démarches et formations.' },
+      { code: 'LB.A2', label: 'LB.A2 (Assistant Adjoint)', text: 'Transfère tickets MindCoin (2 %, 3 %, 5 %).' },
+      { code: 'LB.S1', label: 'LB.S1 (Secrétaire)', text: 'Comptabilité quotidienne des entrées.' },
+      { code: 'LB.S2', label: 'LB.S2 (Secrétaire Adjoint)', text: 'Transfère reçus journaliers FRT 1.' },
+    ],
+  },
+  {
+    id: 'lifebank-direction',
+    eyebrow: 'LifeBank',
+    title: 'LifeBank : Direction & Principal',
+    cards: [
+      { code: 'LB.D1', label: 'LB.D1 (Directeur)', text: 'Comptabilité hebdomadaire des entrées.' },
+      { code: 'LB.D2', label: 'LB.D2 (Directeur Adjoint)', text: 'Tickets MindCoin LifeBank et CDHF.' },
+      { code: 'LB.P1', label: 'LB.P1 (Principal)', text: 'Liaison comptabilité vers COPRO-HI.' },
+      { code: 'LB.P2', label: 'LB.P2 (Principal Adjoint)', text: 'Reçus FRT 2 et FRT 3.' },
+    ],
+  },
+  {
+    id: 'cdhf',
+    eyebrow: 'Pôles CDHF',
+    title: 'Pôles CDHF : Formation & Stratégie',
+    cards: [
+      { code: 'COPRO-HI', label: 'COPRO-HI', text: 'Formations économie et entrepreneuriat.' },
+      { code: 'AW+', label: 'AW+', text: 'Architecture visuelle via IA.' },
+      { code: 'SCI-DI', label: 'SCI-DI', text: 'Développement mental et visualisation.' },
+      { code: 'IDR', label: 'IDR', text: 'Business plan et publication.' },
+    ],
+  },
 ] as const
 
 export const pdhfPaymentCircuit = {
@@ -548,7 +588,7 @@ export const pdhfMindcoinRates = [
   { label: 'Ambassadeurs (LBG.A)', rate: '5 %', width: 100 },
   { label: 'Ambassadeurs (LBS.A)', rate: '3 %', width: 60 },
   { label: 'LB.D1/D2 & LB.P1/P2', rate: '3 % (× N)', width: 60 },
-  { label: 'LBB.A, LB.A & LB.S', rate: '2 % (× N)', width: 40 },
+  { label: 'LBB.A / LB.A / LB.S', rate: '2 % (× N)', width: 40 },
   { label: 'Pôles CDHF (4 pôles)', rate: '2 % × N', width: 40 },
 ] as const
 
