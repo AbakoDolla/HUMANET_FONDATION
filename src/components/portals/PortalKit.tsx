@@ -35,10 +35,15 @@ export function PortalPageHead({
         <span aria-current="page">{label}</span>
       </nav>
       <div className="portal-head__row">
-        <div>
-          <span className="portal-eyebrow">{portal.name} · {portal.tagline}</span>
-          <h1>{title}</h1>
-          <p>{description}</p>
+        <div className="portal-head__main">
+          <span className="portal-head__logo">
+            <img src={portal.logo} alt={`Logo ${portal.name}`} width={58} height={58} />
+          </span>
+          <div>
+            <span className="portal-eyebrow">{portal.name} · {portal.tagline}</span>
+            <h1>{title}</h1>
+            <p>{description}</p>
+          </div>
         </div>
         {actions && <div className="portal-head__actions">{actions}</div>}
       </div>

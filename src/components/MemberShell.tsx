@@ -167,7 +167,10 @@ export function MemberShell({ children }: { children: ReactNode }) {
           >
             {collapsed ? <PanelLeftOpen size={19} aria-hidden="true" /> : <PanelLeftClose size={19} aria-hidden="true" />}
           </button>
-          <span className="member-app__badge">{portal ? `Portail ${portal.name}` : 'Espace membre'}</span>
+          <span className="member-app__badge">
+            {portal && <img className="member-app__badge-logo" src={portal.icon ?? portal.logo} alt="" width={20} height={20} />}
+            {portal ? `Portail ${portal.name}` : 'Espace membre'}
+          </span>
           <LanguageSwitcher className="member-lang" />
           <button className="member-app__logout" type="button" onClick={() => { void logout() }} disabled={busy}>
             <LogOut size={16} aria-hidden="true" /> {busy ? 'Déconnexion…' : 'Se déconnecter'}

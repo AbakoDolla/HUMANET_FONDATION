@@ -29,6 +29,7 @@ const contentTypes: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
 }
 
@@ -41,13 +42,21 @@ function safePath(pathname: string) {
   }
 }
 
-async function serveFile(req: IncomingMessage, res: ServerResponse, filePath: string, size: number) {
-  res.statusCode = 200
+function cacheControl(filePath: string) {
+  if (filePath.endsWith('.html')) return 'no-cache'
+  if (filePath.startsWith(join(distDir, 'assets') + sep)) {
+    return /-[A-Za-z0-9_-]{8,}\.(?:js|css|woff2?)$/.test(filePath)
+      ? 'public, max-age=31536000, immutable'
+      : 'public, max-age=604800'
+  }
+  return 'public, max-age=3600'
+}
+
+async function serveFile(req: IncomingMessage, res: ServerResponse, filePath: string, size: number, status = 200) {
+  res.statusCode = status
   res.setHeader('Content-Type', contentTypes[extname(filePath).toLowerCase()] ?? 'application/octet-stream')
   res.setHeader('Content-Length', size)
-  res.setHeader('Cache-Control', filePath.startsWith(join(distDir, 'assets') + sep)
-    ? 'public, max-age=3600'
-    : 'no-cache')
+  res.setHeader('Cache-Control', cacheControl(filePath))
   if (req.method === 'HEAD') {
     res.end()
     return
@@ -89,6 +98,22 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (info?.isFile()) return serveFile(req, res, requested, info.size)
   }
 
+  const routePath = url.pathname.replace(/\/+$/, '') || '/'
+  if (routePath !== '/') {
+    const routeIndex = safePath(`${routePath}/index.html`)
+    if (routeIndex) {
+      const routeInfo = await stat(routeIndex).catch(() => null)
+      if (routeInfo?.isFile()) return serveFile(req, res, routeIndex, routeInfo.size)
+    }
+  }
+
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) {
+    res.statusCode = 404
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+    res.end('Fichier introuvable.')
+    return
+  }
+
   const index = join(distDir, 'index.html')
   const indexInfo = await stat(index).catch(() => null)
   if (!indexInfo?.isFile()) {
@@ -97,7 +122,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     res.end('Interface non construite. Exécutez pnpm build avant de démarrer le serveur.')
     return
   }
-  return serveFile(req, res, index, indexInfo.size)
+  return serveFile(req, res, index, indexInfo.size, routePath === '/' ? 200 : 404)
 }
 
 const server = createServer((req, res) => {

@@ -64,7 +64,7 @@ export function Footer() {
             <h2>Liens utiles</h2>
             <a href="/#home">Accueil</a>
             <a href="/#about">À propos</a>
-            <a href="/#team">Notre équipe</a>
+            <Link to="/fondateurs">Fondateurs et équipe</Link>
             <Link to="/program">Programme PDHF</Link>
             <a href="/#entities">Nos entités</a>
             <a href="/#projects">Nos projets</a>

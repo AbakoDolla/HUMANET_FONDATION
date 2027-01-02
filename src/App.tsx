@@ -17,10 +17,11 @@ import { Header } from '@/components/Header'
 import { MemberShell } from '@/components/MemberShell'
 import { PortalProvider } from '@/components/PortalProvider'
 import { SessionProvider, useSession } from '@/components/SessionProvider'
-import { entities } from '@/data/entities'
+import { applyDocumentSeo } from '@/lib/seo-client'
 import { AdminPage } from '@/pages/Admin'
 import { EcosystemPage } from '@/pages/Ecosystem'
 import { EntityPage } from '@/pages/Entity'
+import { FoundersPage } from '@/pages/Founders'
 import { Home } from '@/pages/Home'
 import { PrivacyPage, TermsPage } from '@/pages/Legal'
 import { MemberPage } from '@/pages/Member'
@@ -37,45 +38,7 @@ function Layout() {
 
   useEffect(() => {
     const routePath = pathname.replace(/\/+$/, '') || '/'
-    let title = 'HUMANET FOUNDATION — Il suffit d’y croire'
-    let description =
-      'HUMANET FOUNDATION réunit neuf entités et le programme PDHF pour harmoniser l’humain, la nature et la technologie.'
-
-    if (routePath === '/program') {
-      title = 'Programme PDHF — HUMANET FOUNDATION'
-      description = 'Découvrez le PDHF, ses centres CFHF et CDHF et les douze étapes du parcours.'
-    } else if (routePath === '/inscription') {
-      title = 'Créer un compte — HUMANET FOUNDATION'
-      description = 'Créez un compte personnel pour candidater au programme PDHF.'
-    } else if (routePath === '/connexion') {
-      title = 'Connexion — HUMANET FOUNDATION'
-      description = 'Connectez-vous à votre espace personnel HUMANET.'
-    } else if (routePath === '/humanet-control') {
-      title = 'HUMANET CONTROL — Administration privée'
-      description = 'Espace d’administration privé de HUMANET FOUNDATION.'
-    } else if (routePath === '/espace-membre') {
-      title = 'Espace membre — HUMANET FOUNDATION'
-      description = 'Consultez votre profil et votre candidature au programme PDHF.'
-    } else if (routePath === '/ecosysteme') {
-      title = 'Notre écosystème — HUMANET FOUNDATION'
-      description = 'Découvrez l’architecture prévue de la plateforme et les rôles des neuf entités.'
-    } else if (routePath === '/conditions-utilisation') {
-      title = 'Conditions d’utilisation — HUMANET FOUNDATION'
-      description = 'Conditions d’utilisation du site et de l’espace membre HUMANET.'
-    } else if (routePath === '/politique-confidentialite') {
-      title = 'Politique de confidentialité — HUMANET FOUNDATION'
-      description = 'Politique de confidentialité et traitement des données personnelles.'
-    } else if (routePath.startsWith('/entities/')) {
-      const entity = entities.find((item) => item.slug === routePath.slice('/entities/'.length))
-      title = entity ? `${entity.name} — HUMANET FOUNDATION` : 'Entité introuvable — HUMANET FOUNDATION'
-      if (entity) description = entity.description
-    } else if (routePath !== '/') {
-      title = 'Page introuvable — HUMANET FOUNDATION'
-    }
-
-    document.title = title
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-    if (meta) meta.content = description
+    applyDocumentSeo(routePath)
   }, [pathname])
 
   return (
@@ -160,6 +123,11 @@ const entityRoute = createRoute({
   path: '/entities/$slug',
   component: EntityPage,
 })
+const foundersRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/fondateurs',
+  component: FoundersPage,
+})
 const programRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/program',
@@ -202,7 +170,7 @@ const privacyRoute = createRoute({
 })
 
 const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, entityRoute, programRoute, ecosystemRoute, registerRoute, signInRoute, memberRoute, adminRoute, termsRoute, privacyRoute]),
+  routeTree: rootRoute.addChildren([homeRoute, entityRoute, foundersRoute, programRoute, ecosystemRoute, registerRoute, signInRoute, memberRoute, adminRoute, termsRoute, privacyRoute]),
 })
 
 declare module '@tanstack/react-router' {

@@ -359,7 +359,7 @@ function CoproDashboard({
           <h2>Votre espace de programmation consciente</h2>
           <p>Reality Studio, quatre projets et analyse de progression objective.</p>
         </div>
-        <div className="portal-hero__badge"><Sparkles size={28} aria-hidden="true" /></div>
+        <div className="portal-hero__badge"><img src={portal.logo} alt={`Logo ${portal.name}`} /></div>
       </section>
       <div className="portal-stats">
         <PortalStat icon={BookOpen} label="Programmes accessibles" value={courses.length} note="Catalogue de formation" />
@@ -461,7 +461,7 @@ function AwDashboard({
           <h2>De l’idée au bâtiment</h2>
           <p>Catalogue habitat, demandes de conception, urbanisme et suivi des chantiers.</p>
         </div>
-        <div className="portal-hero__badge"><Building2 size={28} aria-hidden="true" /></div>
+        <div className="portal-hero__badge"><img src={portal.logo} alt={`Logo ${portal.name}`} /></div>
       </section>
       <div className="portal-stats">
         <PortalStat icon={Building2} label="Projets publiés" value={0} note="Catalogue habitat à alimenter" />
@@ -519,7 +519,7 @@ function SciDiDashboard({
           <h2>Laboratoire numérique</h2>
           <p>Cours, publications, base documentaire et validation scientifique.</p>
         </div>
-        <div className="portal-hero__badge"><Layers size={28} aria-hidden="true" /></div>
+        <div className="portal-hero__badge"><img src={portal.logo} alt={`Logo ${portal.name}`} /></div>
       </section>
       <div className="portal-stats">
         <PortalStat icon={BookOpen} label="Travaux accessibles" value={courses.length} note="Catalogue SCI-DI" />
@@ -667,7 +667,7 @@ function IdrDashboard({
           <h2>« La pensée se forge en écrivant. »</h2>
           <p>Rédigez essais, manifestes et chartes. Suivez vos soumissions et votre parcours académique.</p>
         </div>
-        <div className="portal-hero__badge"><PenLine size={28} aria-hidden="true" /></div>
+        <div className="portal-hero__badge"><img src={portal.logo} alt={`Logo ${portal.name}`} /></div>
       </section>
       <div className="portal-stats">
         <PortalStat icon={FileText} label="Travaux rédigés" value={list.length} note={`${list.filter((entry) => entry.status === 'brouillon').length} brouillon(s)`} />
@@ -728,7 +728,7 @@ function FrtDashboard({
           <h2>Équité, responsabilité et entraide</h2>
           <p>Déposez un dossier confidentiel et suivez son traitement.</p>
         </div>
-        <div className="portal-hero__badge"><Scale size={28} aria-hidden="true" /></div>
+        <div className="portal-hero__badge"><img src={portal.logo} alt={`Logo ${portal.name}`} /></div>
       </section>
       <div className="portal-stats">
         <PortalStat icon={Award} label="Grade" value={net ? gradeLabels[net.grade] : '—'} note="Selon votre dossier réel" />
@@ -784,7 +784,7 @@ function HTradeDashboard({
           <h2>Terminal de formation H-TRADE</h2>
           <p>Académie CDHF, suivi des marchés et portefeuille Equity.</p>
         </div>
-        <div className="portal-hero__badge"><LineChart size={28} aria-hidden="true" /></div>
+        <div className="portal-hero__badge"><img src={portal.logo} alt={`Logo ${portal.name}`} /></div>
       </section>
       <div className="portal-stats">
         <PortalStat icon={Globe2} label="Données de marché" value="TradingView" note="Graphiques et cours réels (widget)" />
@@ -847,7 +847,7 @@ function SaveDashboard({
           <h2>Formation continue et encadrement par des experts</h2>
           <p>Trading, art oratoire, intelligence artificielle, gestion d’entreprise et développement personnel.</p>
         </div>
-        <div className="portal-hero__badge"><GraduationCap size={28} aria-hidden="true" /></div>
+        <div className="portal-hero__badge"><img src={portal.logo} alt={`Logo ${portal.name}`} /></div>
       </section>
       <div className="portal-stats">
         <PortalStat icon={BookOpen} label="Formations accessibles" value={courses.length} note="Catalogue publié" />
