@@ -158,6 +158,23 @@ function projectsNodes() {
   }))
 }
 
+// Titles stay under 70 characters so Google shows them in full.
+const ENTITY_SEO_TITLES: Record<string, string> = {
+  save: 'SAVE — Formation et vision entrepreneuriale',
+  lifebank: 'LIFEBANK — Banque de l’écosystème HUMANET',
+  'copro-ai': 'COPRO-AI — Coordination et projets',
+  'aw-plus': 'AW+ — Architecture World+',
+  'sci-di': 'SCI-DI — Science dimensionnelle',
+  idr: 'IDR — Institut de Développement Révolutionnaire',
+  frt: 'FRT — Fraternité',
+  'h-trade': 'H+ TRADE — Suivi financier des activités',
+  htel: 'HTEL — H-Télécom',
+}
+
+function entitySeoTitle(entity: Entity) {
+  return ENTITY_SEO_TITLES[entity.slug] ?? `${entity.name} — ${entity.fullName}`
+}
+
 function entityNode(entity: Entity) {
   return {
     '@type': 'Organization',
@@ -391,7 +408,7 @@ export function listSeoRoutes(): RouteSeo[] {
 
   routes.push({
     path: '/fondateurs',
-    title: `Fondateurs et équipe — Mashussi Kouo Cham Africus, Tsafack Yves Jordan, Evans Abah | ${SITE_NAME}`,
+    title: 'Fondateurs et équipe HUMANET — Mashussi Kouo Cham Africus',
     description:
       'Découvrez les fondateurs de HUMANET FOUNDATION : Mashussi Kouo Cham Africus, fondateur et initiateur du PDHF ; Tsafack Yves Jordan, cofondateur ; Evans Abah, directeur technique. Et les projets SUN-Pi et Tension Energy.',
     robots: INDEX_ROBOTS,
@@ -410,7 +427,7 @@ export function listSeoRoutes(): RouteSeo[] {
   for (const entity of entities) {
     routes.push({
       path: `/entities/${entity.slug}`,
-      title: `${entity.name} — ${entity.description} | ${SITE_NAME}`,
+      title: `${entitySeoTitle(entity)} | ${SITE_NAME}`,
       description: `${entity.name} (${entity.fullName}) : ${entity.description} ${entity.overview}`,
       robots: INDEX_ROBOTS,
       changefreq: 'monthly',
